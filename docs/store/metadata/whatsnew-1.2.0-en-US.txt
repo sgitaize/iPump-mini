@@ -1,0 +1,9 @@
+• Two pages to swipe: "Now" with value, graph and tiles, "Outlook" with supplies and patterns
+• Supplies (beta): estimates how long the reservoir and pump battery will last (needs about 2 days of data), plus the sensor end
+• Patterns: simple statistics of the last 14 days – not a therapy recommendation
+• Siri and Shortcuts: "What's my sugar in iPump-mini" tells you value, trend, age and active insulin
+• Apple Health (optional, off by default): writes glucose, bolus and carbs to Health – nothing is read from Health
+• CarPlay and Apple Watch: compact Live Activity
+• Fixed: after the pump reconnected, no new values arrived until the app was closed
+• Fixed: value and arrow in the Dynamic Island were clipped next to a second Live Activity
+• Values are kept for 14 instead of 7 days and checked more strictly for plausibility

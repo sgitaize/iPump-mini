@@ -27,8 +27,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(OMP_BUNDLE_ID)
         PRODUCT_NAME: OpenMinipump
         CODE_SIGN_ENTITLEMENTS: $(OMP_APP_ENTITLEMENTS)
-        MARKETING_VERSION: "1.1.1"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "7"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
@@ -54,6 +54,8 @@ targets:
           NSAllowsLocalNetworking: true
         NSBluetoothAlwaysUsageDescription: "iPump-mini verbindet sich per Bluetooth mit deiner MiniMed-Pumpe und liest Werte aus (nur lesend)."
         NSLocalNetworkUsageDescription: "Optional: Die lokale API kann im WLAN freigegeben werden."
+        NSHealthShareUsageDescription: "iPump-mini liest keine Daten aus Apple Health. Die App fragt nur die Erlaubnis zum Schreiben an (Glukose, Bolus, Kohlenhydrate), wenn du Health in den Einstellungen einschaltest."
+        NSHealthUpdateUsageDescription: "Optional: iPump-mini schreibt Glukosewerte, Insulin (Bolus) und Kohlenhydrate in Apple Health. Es wird nichts aus Health gelesen."
         NSSupportsLiveActivities: true
         OMPAppGroup: group.$(OMP_BUNDLE_ID)
     postCompileScripts:
@@ -80,8 +82,8 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "1.1.1"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "7"
     info:
       path: Widgets/Info.plist
       properties:
@@ -95,3 +97,59 @@ targets:
           NSAllowsLocalNetworking: true
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  OpenMinipumpTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - OpenMinipumpTests
+    dependencies:
+      - target: OpenMinipump
+      - package: MiniMedKit
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(OMP_BUNDLE_ID).tests
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/OpenMinipump.app/OpenMinipump"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  OpenMinipumpUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - OpenMinipumpUITests
+    dependencies:
+      - target: OpenMinipump
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(OMP_BUNDLE_ID).uitests
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OpenMinipump
+schemes:
+  OpenMinipump:
+    build:
+      targets:
+        OpenMinipump: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - OpenMinipumpTests
+        - OpenMinipumpUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

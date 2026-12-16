@@ -51,45 +51,87 @@ struct ContentView: View {
         #endif
     }
 
-    private var main: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    if DemoMode.isOn && !Self.screenshotMode {
-                        DemoBanner()
-                    } else if !Self.screenshotMode {
-                        StatusBanner(showPairing: $showPairing)
-                    }
-                    SensorAlertBanner()
-                    MuteBanner()
-                    SensorTypeCard()
-                    GlucoseHeader()
-                    GlucoseChart(insulinSelection: $insulinSelection, glucoseSelection: $glucoseSelection)
-                    ValueGrid()
-                    Text("Nur zur Information. Keine Therapieentscheidungen auf Basis dieser App treffen – maßgeblich ist die Anzeige der Pumpe. Kein Medizinprodukt, nicht mit Medtronic verbunden.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 8)
-                    NavigationLink("Über & Impressum") { AboutView() }
-                        .font(.footnote)
-                }
+    private func pageScroll<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView {
+            VStack(spacing: 16) { content() }
                 .padding()
                 .contentShape(Rectangle())
                 .onTapGesture {
                     insulinSelection = nil
                     glucoseSelection = nil
                 }
+        }
+        .refreshable { link.refreshNow() }
+    }
+
+    @ViewBuilder
+    private var nowPage: some View {
+        if DemoMode.isOn && !Self.screenshotMode {
+            DemoBanner()
+        } else if !Self.screenshotMode {
+            StatusBanner(showPairing: $showPairing)
+        }
+        SensorAlertBanner()
+        MuteBanner()
+        SensorTypeCard()
+        GlucoseHeader()
+        GlucoseChart(insulinSelection: $insulinSelection, glucoseSelection: $glucoseSelection)
+        OutlookPreview { withAnimation(.snappy) { page = 1 } }
+        ValueGrid()
+    }
+
+    @ViewBuilder
+    private var outlookPage: some View {
+        SupplyCard()
+        PatternCard()
+        Text("Nur zur Information. Keine Therapieentscheidungen auf Basis dieser App treffen – maßgeblich ist die Anzeige der Pumpe. Kein Medizinprodukt, nicht mit Medtronic verbunden.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+        NavigationLink("Über & Impressum") { AboutView() }
+            .font(.footnote)
+    }
+
+    /// Two pages side by side: "Jetzt" (value, curve, tiles) and "Ausblick" (supplies, patterns,
+    /// notes). One long page was too much scrolling. While the finger scrubs the chart,
+    /// paging is off, so a sideways move in the curve never flips the page.
+    @State private var page: Int? = 0
+    @State private var chartScrubbing = false
+
+    private var main: some View {
+        NavigationStack {
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    pageScroll { nowPage }
+                        .containerRelativeFrame(.horizontal)
+                        .id(0)
+                    pageScroll { outlookPage }
+                        .containerRelativeFrame(.horizontal)
+                        .id(1)
+                }
+                .scrollTargetLayout()
             }
-            .refreshable { link.refreshNow() }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .scrollDisabled(chartScrubbing)
+            .onPreferenceChange(ChartScrubbingKey.self) { chartScrubbing = $0 }
             #if DEBUG
             .onAppear {
                 if ProcessInfo.processInfo.arguments.contains("-selectPoint") {
                     glucoseSelection = store.readings.dropLast(30).last?.date
                 }
+                if ProcessInfo.processInfo.arguments.contains("-outlook") { page = 1 }
             }
             #endif
             .navigationTitle("iPump-mini")
+            // Inline: a large title cannot follow the inner (vertical) scroll views of the
+            // pages and was drawn twice, blurred, while scrolling.
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Page switcher in the title position: always in view, never covers content.
+                ToolbarItem(placement: .principal) { PageSwitcher(page: $page) }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Einstellungen")
@@ -243,6 +285,10 @@ struct GlucoseChart: View {
     @Binding var glucoseSelection: Date?
     /// What a running drag scrubs through; decided by its first movement.
     @State private var scrub: Scrub?
+    /// True only while a finger is down on the chart. Unlike `scrub`, GestureState resets
+    /// itself when the system cancels the drag (e.g. the page scroll takes over); onEnded is
+    /// not called then, and a stuck `scrub` used to block paging for good.
+    @GestureState private var dragging = false
     private enum Scrub { case glucose, insulin, ignore }
 
     /// Height of the insulin band below the glucose values, in chart units (mg/dL scale).
@@ -314,6 +360,15 @@ struct GlucoseChart: View {
     }
 
     var body: some View {
+        VStack(spacing: 16) { chart }
+            .accessibilityIdentifier("glucoseChart")
+            // Tells the page view to hold still while the finger moves along the curve.
+            .preference(key: ChartScrubbingKey.self, value: dragging && (scrub == .glucose || scrub == .insulin))
+            .onChange(of: dragging) { _, active in if !active { scrub = nil } }
+    }
+
+    @ViewBuilder
+    private var chart: some View {
         let from = Date().addingTimeInterval(-Double(hours) * 3600)
         let points = store.readings.filter { $0.date >= from }
         let events = store.treatments.filter { $0.date >= from }
@@ -431,6 +486,7 @@ struct GlucoseChart: View {
                     // Vertical drags are left to the page scroll.
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 8)
+                            .updating($dragging) { _, state, _ in state = true }
                             .onChanged { drag in
                                 if scrub == nil {
                                     let horizontal = abs(drag.translation.width) > abs(drag.translation.height)
@@ -782,5 +838,42 @@ struct SensorAlertBanner: View {
             .padding()
             .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
         }
+    }
+}
+
+/// True while the chart is scrubbed sideways (see GlucoseChart).
+struct ChartScrubbingKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+/// Page indicator below the two home pages; the labels can also be tapped.
+struct PageSwitcher: View {
+    @Binding var page: Int?
+
+    var body: some View {
+        HStack(spacing: 6) {
+            item(0, "Jetzt")
+            item(1, "Ausblick")
+        }
+        .padding(3)
+        .background(Color(.tertiarySystemFill), in: Capsule())
+    }
+
+    private func item(_ index: Int, _ title: LocalizedStringKey) -> some View {
+        let active = (page ?? 0) == index
+        return Button {
+            withAnimation(.snappy) { page = index }
+        } label: {
+            Text(title)
+                .font(.footnote.weight(active ? .semibold : .regular))
+                .foregroundStyle(active ? .primary : .secondary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 5)
+                .background(active ? AnyShapeStyle(Color(.systemBackground)) : AnyShapeStyle(.clear), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }

@@ -52,6 +52,40 @@
           }
         }
       }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: iPump-mini schreibt Glukosewerte, Insulin (Bolus) und Kohlenhydrate in Apple Health. Es wird nichts aus Health gelesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: iPump-mini writes glucose values, insulin (bolus) and carbohydrates to Apple Health. Nothing is read from Health."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini liest keine Daten aus Apple Health. Die App fragt nur die Erlaubnis zum Schreiben an (Glukose, Bolus, Kohlenhydrate), wenn du Health in den Einstellungen einschaltest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini does not read any data from Apple Health. The app only asks for permission to write (glucose, bolus, carbohydrates) when you turn on Health in the settings."
+          }
+        }
+      }
     }
   }
 }
