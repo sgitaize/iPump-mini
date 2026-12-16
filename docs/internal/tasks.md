@@ -1,6 +1,10 @@
 # Aufgabenliste
 
 ## ▶ Aktueller Stand (15.10.2026, Nachmittag) – hier weitermachen
+- **16.12.2026 – iOS 1.2.0 (7) im App Store eingereicht, Android 1.0.0-beta.6 (7) gebaut:**
+  - iOS: Archiv (öffentlich, DEV_MODE=0) hochgeladen, Version 1.2.0 mit „Neu in“-Texten DE/EN zur Prüfung eingereicht (Veröffentlichung manuell → nach Freigabe „Veröffentlichen“). Neu: `NSHealthShareUsageDescription` (Apple verlangt ihn bei HealthKit). Datenschutzerklärung um Apple Health/Siri ergänzen (Entwurf im simongutjahr-Repo, Deploy offen).
+  - Android: PR #5 (Russisch, evidocpr-bit) geprüft, CRLF→LF, zwei Formulierungen korrigiert. APK beta.6 auf VPS `scratch/ipump-beta6/apps/android/app/build/outputs/apk/release/ipump-mini.apk`, signiert mit dem **GitHub-APK-Schlüssel** `/home/claude/.android-keys/` (3B:E9…, wie beta.5) – NICHT mit `secrets/ipumpmini-release.jks` (BC:50 = Play). GitHub-Pre-Release `android-v1.0.0-beta.6` noch nicht veröffentlicht.
+  - `main` = `beta` (gemergt).
 - **28.11.2026 – Beta 1.2.0 (iOS) / 1.0.0-beta.5 (Android), Branch `beta`:**
   - Neu: Fix „hängt nach Wiederverbindung“ (iOS + Android, Laborbuch 27.11.), Dynamic Island schneidet nicht mehr ab, CarPlay/Watch-Ansicht (`.small`), Siri-Intent „Wie ist mein Zucker“, Apple-Health-Schreib-Sync (optional), Vorrat-Vorhersage (Beta), Muster, Startseite in zwei Seiten (Jetzt/Ausblick) mit Vorschau, `DataStore.isPlausible`, Datenhaltung 14 Tage.
   - Tests: `apps/ios/Scripts/test.sh` (Core, iOS-Unit, UI-Tests).
