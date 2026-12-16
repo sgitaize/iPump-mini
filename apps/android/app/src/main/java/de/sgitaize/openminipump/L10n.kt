@@ -53,8 +53,8 @@ object L10n {
         "Abschaltung bei Tief: Zeit abgelaufen" to "Остановка при низкой глюкозе: время истекло",
         "Manuelle Fortsetzung" to "Подача возобновлена вручную",
         "Hoher SG-Wert" to "Высокое значение сенсора",
-        "SmartGuard beendet: hoher SG" to "SmartGuard выключен: высокая глюкоза",
-        "SmartGuard beendet" to "SmartGuard выключен",
+        "SmartGuard beendet: hoher SG" to "Выход из SmartGuard: высокая глюкоза",
+        "SmartGuard beendet" to "Выход из SmartGuard",
         "SmartGuard: minimale Abgabe" to "SmartGuard: минимальная подача",
         "SmartGuard: maximale Abgabe" to "SmartGuard: максимальная подача",
         "SmartGuard aus" to "SmartGuard выключен",
@@ -140,7 +140,7 @@ object L10n {
             else -> "Pump alert "
         }
         val unknownPrefix = when (lang) {
-            "ru" -> "Неизвестно: "
+            "ru" -> "Неизвестно "
             else -> "Unknown "
         }
         if (german.startsWith("Pumpenmeldung ")) return alertPrefix + german.removePrefix("Pumpenmeldung ")
