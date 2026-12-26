@@ -158,4 +158,4 @@ Folge: Unsere Allowlist ist eine echte Teilmenge dessen, was die offizielle App 
 - Quelle: OpenMinimed/PebbleOS (Netze, Meldungs-Unterarten, Status außerhalb des Messbereichs) und unsere eigenen Mitschnitte.
 - **Netze gegen die C-Referenz:** `meal_testvec` 324 Vektoren, größte Abweichung 1,9e-6; `cheap_testvec` 2000 Vektoren, größte Abweichung 3e-5.
 - **Nicht belegt:** Bedeutung einzelner Unterarten der Meldungen. Unbekannte zeigt die App als „Unterart n (Bedeutung noch nicht bekannt)“, damit wir sie sammeln können.
-- **Testlauf hängt mit „test runner hung before establishing connection“:** passiert, wenn die App noch läuft, weil sie vorher per `simctl launch` gestartet wurde. Vor `xcodebuild test` also `simctl terminate` aufrufen.
+- **Testlauf hängt manchmal mit „test runner hung before establishing connection“** (Unit-Tests, Simulator iOS 27.2). Die App ist dabei normal gestartet, die Hauptschleife wartet (per `sample` geprüft). Der Test-Runner dockt nur nicht an. Passiert auch, wenn die App vorher beendet wurde; genaue Ursache offen. Abhilfe: Lauf wiederholen.
