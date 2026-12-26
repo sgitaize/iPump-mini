@@ -36,7 +36,7 @@ def token():
     key_id, issuer = load_ids()
     key = (pathlib.Path.home() / f".appstoreconnect/private_keys/AuthKey_{key_id}.p8").read_text()
     now = int(time.time())
-    return jwt.encode({"iss": issuer, "iat": now, "exp": now + 1200, "aud": "appstoreconnect-v1"},
+    return jwt.encode({"iss": issuer, "iat": now - 300, "exp": now + 1200, "aud": "appstoreconnect-v1"},
                       key, algorithm="ES256", headers={"kid": key_id, "typ": "JWT"})
 
 

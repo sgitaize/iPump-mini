@@ -20,7 +20,7 @@ SUBMIT = "--submit" in sys.argv
 env = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.appstoreconnect/asc.env")) if "=" in l)
 KID, ISS = env["ASC_KEY_ID"].strip('"'), env["ASC_ISSUER_ID"].strip('"')
 PK = open(os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{KID}.p8")).read()
-TOKEN = jwt.encode({"iss": ISS, "iat": int(time.time()), "exp": int(time.time()) + 1200, "aud": "appstoreconnect-v1"},
+TOKEN = jwt.encode({"iss": ISS, "iat": int(time.time()) - 300, "exp": int(time.time()) + 1200, "aud": "appstoreconnect-v1"},
                    PK, algorithm="ES256", headers={"kid": KID})
 H = {"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"}
 B = "https://api.appstoreconnect.apple.com/"

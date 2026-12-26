@@ -1,0 +1,9 @@
+• Zwei Seiten zum Wischen: „Jetzt“ mit Wert, Kurve und Kacheln, „Ausblick“ mit Vorrat und Mustern
+• Vorrat (Beta): Schätzung, wie lange Reservoir und Pumpenakku noch reichen (braucht etwa 2 Tage Daten), dazu das Sensorende
+• Muster: einfache Statistik der letzten 14 Tage – keine Therapieempfehlung
+• Siri und Kurzbefehle: „Wie ist mein Zucker in iPump-mini“ sagt Wert, Trend, Alter und aktives Insulin an
+• Apple Health (optional, standardmäßig aus): Glukose, Bolus und Kohlenhydrate nach Health schreiben – aus Health wird nichts gelesen
+• CarPlay und Apple Watch: kompakte Live-Aktivität
+• Behoben: Nach einer Wiederverbindung der Pumpe kamen keine Werte mehr, bis man die App beendet hat
+• Behoben: Wert und Pfeil in der Dynamic Island wurden neben einer zweiten Live-Aktivität abgeschnitten
+• Werte werden 14 statt 7 Tage gespeichert und strenger auf Plausibilität geprüft
