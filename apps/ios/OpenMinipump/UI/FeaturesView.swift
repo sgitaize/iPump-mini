@@ -67,9 +67,9 @@ struct FeaturesView: View {
                 }
             }
             Section {
-                FeatureToggle(.forecast, "30-Minuten-Prognose", "Gestrichelte Verlängerung im Verlauf, mit Treffsicherheit bei deinen Werten. Löst nie einen Alarm aus.")
+                FeatureToggle(.forecast, "30-Minuten-Prognose", "Zeigt gestrichelt, wo dein Wert in 30 Minuten etwa liegt. Löst nie einen Alarm aus.")
             } header: {
-                Text("Forschung")
+                Text("Vorschau")
             } footer: {
                 Text("Kein Medizinprodukt, keine Grundlage für Therapieentscheidungen.")
             }

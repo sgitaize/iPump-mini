@@ -14,7 +14,7 @@ struct ForecastNote: View {
         let unit = GlucoseUnit(rawValue: unitRaw) ?? .mgdl
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Forschung")
+                Text("Vorschau")
                     .font(.caption2.weight(.semibold))
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(.purple.opacity(0.18), in: Capsule())
@@ -26,11 +26,15 @@ struct ForecastNote: View {
                 }
             }
             if let score {
-                Text("Treffsicherheit bei dir, bis zu 14 Tage").font(.caption).foregroundStyle(.secondary)
-                line("Prognose", score.error, unit)
-                line("„Wert bleibt gleich“", score.unchangedError, unit)
+                Text(L10n.tr("Lag in den letzten 2 Wochen meist um etwa %@ daneben.",
+                             "\(unit.format(Int(score.error.rounded()))) \(unit.label)"))
+                    .font(.caption).foregroundStyle(.secondary)
+                // Only worth a line when the forecast does not help this user.
+                if score.error >= score.unchangedError {
+                    Text("Bei dir zurzeit nicht genauer als der aktuelle Wert.").font(.caption).foregroundStyle(.secondary)
+                }
             } else if scored {
-                Text("Treffsicherheit: noch zu wenige Werte").font(.caption).foregroundStyle(.secondary)
+                Text("Wie genau das bei dir ist, zeigt sich nach etwa einem Tag.").font(.caption).foregroundStyle(.secondary)
             }
             Text("Kein Medizinprodukt, keine Grundlage für Therapieentscheidungen.").font(.caption2).foregroundStyle(.secondary)
         }
@@ -45,14 +49,5 @@ struct ForecastNote: View {
             }.value
             scored = true
         }
-    }
-
-    private func line(_ title: LocalizedStringKey, _ error: Double, _ unit: GlucoseUnit) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Text(verbatim: "± \(unit.format(Int(error.rounded()))) \(unit.label)").monospacedDigit()
-        }
-        .font(.caption)
     }
 }

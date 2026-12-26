@@ -1483,6 +1483,16 @@
         }
       }
     },
+    "Bei dir zurzeit nicht genauer als der aktuelle Wert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently no more accurate for you than the present value."
+          }
+        }
+      }
+    },
     "Bei stummgeschaltetem iPhone kommen Alarme ohne Ton – auch zeitkritische. Nachts das iPhone nicht stumm schalten." : {
       "localizations" : {
         "en" : {
@@ -2442,16 +2452,6 @@
         }
       }
     },
-    "Forschung" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Research"
-          }
-        }
-      }
-    },
     "Frühe Kalibrierung" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2597,16 +2597,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "stopped"
-          }
-        }
-      }
-    },
-    "Gestrichelte Verlängerung im Verlauf, mit Treffsicherheit bei deinen Werten. Löst nie einen Alarm aus." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dashed extension of the curve, with its accuracy for your values. Never triggers an alarm."
           }
         }
       }
@@ -3465,6 +3455,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Load"
+          }
+        }
+      }
+    },
+    "Lag in den letzten 2 Wochen meist um etwa %@ daneben." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was usually off by about %@ over the last 2 weeks."
           }
         }
       }
@@ -4468,16 +4469,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Private, non-commercial open-source project."
-          }
-        }
-      }
-    },
-    "Prognose" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forecast"
           }
         }
       }
@@ -5775,26 +5766,6 @@
         }
       }
     },
-    "Treffsicherheit bei dir, bis zu 14 Tage" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accuracy for you, up to 14 days"
-          }
-        }
-      }
-    },
-    "Treffsicherheit: noch zu wenige Werte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accuracy: not enough values yet"
-          }
-        }
-      }
-    },
     "Typischer Tag" : {
       "localizations" : {
         "en" : {
@@ -6177,6 +6148,16 @@
         }
       }
     },
+    "Vorschau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
     "Vorübergehend keine Sensorwerte. Bitte abwarten, die Pumpe meldet sich." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6354,12 +6335,32 @@
         }
       }
     },
+    "Wie genau das bei dir ist, zeigt sich nach etwa einem Tag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How accurate this is for you will show after about a day."
+          }
+        }
+      }
+    },
     "Wie System" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
+          }
+        }
+      }
+    },
+    "Zeigt gestrichelt, wo dein Wert in 30 Minuten etwa liegt. Löst nie einen Alarm aus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashed line showing roughly where your value will be in 30 minutes. Never triggers an alarm."
           }
         }
       }
@@ -6623,16 +6624,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap “Send test alarm”, lock the iPhone and check that the alarm appears with sound – ideally with a Focus active as well."
-          }
-        }
-      }
-    },
-    "„Wert bleibt gleich“" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Value stays the same”"
           }
         }
       }
