@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import MiniMedKit
 import SwiftUI
 
 /// Text building for the supply card (separate from the view so it can be tested).
@@ -28,23 +29,21 @@ enum SupplyFormat {
     }
 
     /// Main line of a row, e.g. "Reservoir reicht bis ca. So. 14 Uhr (± 3 h)".
-    static func line(_ outcome: SupplyOutcome, kind: SupplyKind) -> String {
+    static func line(_ outcome: SupplyOutcome) -> String {
         switch outcome {
         case .noData: return L10n.tr("Noch keine Werte")
         case let .learning(days, needed): return learning(days: days, needed: needed)
         case let .ready(p):
             guard let e = p.empty else { return L10n.tr("reicht mehr als 30 Tage") }
-            if p.current <= 0 { return kind == .reservoir ? L10n.tr("Reservoir ist leer") : L10n.tr("Akku ist leer") }
-            let when = day(e.date), range = margin(e.margin)
-            return kind == .reservoir ? L10n.tr("reicht bis ca. %@ (± %@)", when, range)
-                                      : L10n.tr("hält bis ca. %@ (± %@)", when, range)
+            if p.current <= 0 { return L10n.tr("Reservoir ist leer") }
+            return L10n.tr("reicht bis ca. %@ (± %@)", day(e.date), margin(e.margin))
         }
     }
 
     /// Second line: alarm threshold and confidence.
-    static func detail(_ outcome: SupplyOutcome, kind: SupplyKind) -> String? {
+    static func detail(_ outcome: SupplyOutcome) -> String? {
         guard case let .ready(p) = outcome else { return nil }
-        let limit = kind == .reservoir ? insulinUnits(kind.alarmThreshold, 0) : "\(Int(kind.alarmThreshold)) %"
+        let limit = insulinUnits(SupplyForecaster.alarmThreshold, 0)
         var parts: [String] = []
         if let a = p.alarm {
             parts.append(a.date <= p.basis ? L10n.tr("Unter %@ erreicht", limit)
@@ -55,9 +54,83 @@ enum SupplyFormat {
     }
 }
 
+/// Texts of the battery row.
+enum BatteryFormat {
+    private static func weekday(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = L10n.locale
+        f.setLocalizedDateFormatFromTemplate("EEE")
+        return f.string(from: date)
+    }
+
+    /// "Hoch, seit gestern"
+    static func level(_ level: PumpBatteryLevel, since: Date?, now: Date, calendar: Calendar = .current) -> String {
+        let name = L10n.tr(level.title)
+        guard let since else { return name }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: since), to: calendar.startOfDay(for: now)).day ?? 0
+        switch days {
+        case ...0: return L10n.tr("%@, seit heute", name)
+        case 1: return L10n.tr("%@, seit gestern", name)
+        default: return L10n.tr("%@, seit %d Tagen", name, days)
+        }
+    }
+
+    /// "Schwach ab ca. Di. bis Fr."; weeks ahead with dates, weekdays would be ambiguous.
+    static func outlook(_ o: BatteryOutlook, now: Date, calendar: Calendar = .current) -> String {
+        switch o.state {
+        case .replace: return L10n.tr("Bald wechseln")
+        case .learning: return L10n.tr("Lernt noch: Schätzung ab der nächsten Batterie")
+        case .lowAt(let e):
+            let far = e.latest.timeIntervalSince(now) > 6 * 86400
+            func text(_ d: Date) -> String { far ? d.formatted(.dateTime.day().month().locale(L10n.locale)) : weekday(d) }
+            return calendar.isDate(e.earliest, inSameDayAs: e.latest) ? L10n.tr("Schwach ab ca. %@", text(e.date))
+                : L10n.tr("Schwach ab ca. %@ bis %@", text(e.earliest), text(e.latest))
+        }
+    }
+
+    static func basis(_ o: BatteryOutlook) -> String? {
+        var parts: [String] = []
+        if case .lowAt = o.state {
+            parts.append(o.batteries == 1 ? L10n.tr("Geschätzt aus deiner letzten Batterie.")
+                                          : L10n.tr("Geschätzt aus deinen letzten %d Batterien.", o.batteries))
+        }
+        if let i = o.inserted { parts.append(L10n.tr("Eingesetzt am %@", i.formatted(.dateTime.weekday().day().month().locale(L10n.locale))) + ".") }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    static func symbol(_ level: PumpBatteryLevel) -> String {
+        switch level {
+        case .full: "battery.100"
+        case .high: "battery.75"
+        case .medium: "battery.50"
+        case .low: "battery.25"
+        case .empty: "battery.0"
+        }
+    }
+}
+
+/// Five steps, as many as the pump knows.
+struct BatteryBar: View {
+    let level: PumpBatteryLevel
+
+    var body: some View {
+        let filled = level.rawValue / 25 + 1
+        HStack(spacing: 3) {
+            ForEach(0..<5, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(i < filled ? (level <= .low ? Color.orange : .green) : Color(.tertiarySystemFill))
+                    .frame(height: 6)
+            }
+        }
+        .frame(maxWidth: 140)
+        .accessibilityHidden(true)
+    }
+}
+
 /// "Vorrat (Beta)": estimated end of reservoir and pump battery, and the exact sensor end.
 struct SupplyCard: View {
     @EnvironmentObject private var store: DataStore
+    @AppStorage(Feature.batteryEstimate.key) private var estimateBattery = Feature.batteryEstimate.isOnByDefault
 
     var body: some View {
         let s = store.snapshot
@@ -75,11 +148,9 @@ struct SupplyCard: View {
                         .foregroundStyle(.orange)
                 }
                 if hasReservoir {
-                    row("drop.fill", "Reservoir", forecaster.forecast(kind: .reservoir, samples: store.supplyHistory, now: Date()), .reservoir)
+                    row("drop.fill", "Reservoir", forecaster.forecast(samples: store.supplyHistory, now: Date()))
                 }
-                if hasBattery {
-                    row("battery.50", "Pumpenbatterie", forecaster.forecast(kind: .battery, samples: store.supplyHistory, now: Date()), .battery)
-                }
+                if let percent = s.pumpBatteryPercent { battery(PumpBatteryLevel(percent: percent)) }
                 if let end = s.sensorEnd {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: "dot.radiowaves.left.and.right").frame(width: 22).foregroundStyle(.secondary)
@@ -99,13 +170,33 @@ struct SupplyCard: View {
         }
     }
 
-    private func row(_ icon: String, _ title: LocalizedStringKey, _ outcome: SupplyOutcome, _ kind: SupplyKind) -> some View {
+    private func battery(_ level: PumpBatteryLevel) -> some View {
+        let now = Date()
+        let outlook = estimateBattery ? BatteryModel().outlook(store.batteryRuns, now: now) : nil
+        let since = store.batteryRuns.last.flatMap { $0.level == level ? $0.first : nil }
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: BatteryFormat.symbol(level)).frame(width: 22).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Pumpenbatterie").font(.caption).foregroundStyle(.secondary)
+                Text(BatteryFormat.level(level, since: since, now: now)).font(.subheadline.weight(.medium))
+                BatteryBar(level: level)
+                if let outlook {
+                    Text(BatteryFormat.outlook(outlook, now: now)).font(.subheadline)
+                    if let basis = BatteryFormat.basis(outlook) {
+                        Text(basis).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(_ icon: String, _ title: LocalizedStringKey, _ outcome: SupplyOutcome) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: icon).frame(width: 22).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption).foregroundStyle(.secondary)
-                Text(SupplyFormat.line(outcome, kind: kind)).font(.subheadline.weight(.medium))
-                if let d = SupplyFormat.detail(outcome, kind: kind) {
+                Text(SupplyFormat.line(outcome)).font(.subheadline.weight(.medium))
+                if let d = SupplyFormat.detail(outcome) {
                     Text(d).font(.caption2).foregroundStyle(.secondary)
                 }
             }

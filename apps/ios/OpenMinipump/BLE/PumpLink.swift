@@ -60,6 +60,8 @@ final class PumpLink: NSObject, ObservableObject {
     private let onData: () -> Void
     /// New history data was merged; argument is the oldest newly added sensor value.
     private let onHistory: (Date?) -> Void
+    /// A refresh cycle ended with a complete pump history: values, insulin and carbs are up to date.
+    private let onCycle: () -> Void
 
     // nil in demo mode: no Bluetooth at all.
     private var peripheralManager: CBPeripheralManager?
@@ -112,6 +114,8 @@ final class PumpLink: NSObject, ObservableObject {
     /// Pump history (IDD RACP): records collected during one sync run.
     private var historyBuffer: [HistoryRecord] = []
     private var historyNewestSeq: UInt32?
+    private enum HistoryRun { case none, running, failed }
+    private var historyRun = HistoryRun.none
     private var lastHistorySync: Date = .distantPast
 
     /// Characteristics whose values are SAKE-encrypted (OpenMinimed pump-services.md).
@@ -141,13 +145,15 @@ final class PumpLink: NSObject, ObservableObject {
 
     /// `bluetooth: false` (demo mode): no Bluetooth managers at all, the pump is not touched.
     init(config: AppConfig, store: DataStore, log: EventLog, bluetooth: Bool = true,
-         onData: @escaping () -> Void, onHistory: @escaping (Date?) -> Void = { _ in }) {
+         onData: @escaping () -> Void, onHistory: @escaping (Date?) -> Void = { _ in },
+         onCycle: @escaping () -> Void = {}) {
         self.config = config
         self.keyDatabase = config.keyDatabase
         self.store = store
         self.log = log
         self.onData = onData
         self.onHistory = onHistory
+        self.onCycle = onCycle
         let defaults = UserDefaults.standard
         if let name = defaults.string(forKey: "advertisedName") {
             advertisedName = name
@@ -468,6 +474,7 @@ final class PumpLink: NSObject, ObservableObject {
         sensorRunHours = nil
         historyBuffer = []
         historyNewestSeq = nil
+        historyRun = .none
     }
 
     private func key(_ service: CBUUID, _ characteristic: CBUUID) -> String {
@@ -610,9 +617,7 @@ final class PumpLink: NSObject, ObservableObject {
         operations.append(.cgmLastRecord)
         // Pump history (boluses, carbs, BG, auto basal, sensor values) every ~5 min.
         if Date().timeIntervalSince(lastHistorySync) > 4 * 60 {
-            lastHistorySync = Date()
-            historyBuffer = []
-            operations.append(.historyLast)
+            beginHistory()
         }
         nextOperation()
     }
@@ -640,6 +645,14 @@ final class PumpLink: NSObject, ObservableObject {
         }
     }
 
+    private func beginHistory() {
+        lastHistorySync = Date()
+        historyBuffer = []
+        historyNewestSeq = nil
+        historyRun = .running
+        operations.append(.historyLast)
+    }
+
     /// Queues a history read right away (e.g. a pump alert changed), unless one is running.
     private func requestHistoryNow() {
         guard serialVerified else { return }
@@ -651,9 +664,7 @@ final class PumpLink: NSObject, ObservableObject {
         }
         if let current, isHistory(current) { return }
         if operations.contains(where: isHistory) { return }
-        lastHistorySync = Date()
-        historyBuffer = []
-        operations.append(.historyLast)
+        beginHistory()
         if current == nil { nextOperation() }
     }
 
@@ -670,13 +681,15 @@ final class PumpLink: NSObject, ObservableObject {
             store.resetTreatments()
             UserDefaults.standard.set(0, forKey: "nsLastTreatment")
         }
-        // 3: late sensor values now get their own time; everything known stays (deduplicated).
+        // 3: late sensor values now get their own time; everything known stays (deduplicated),
+        // except basal rates that SmartGuard never delivered.
+        store.resetBasalRates()
         log.add("History wird neu eingelesen (nachgelieferte Sensorwerte)")
     }
 
     /// After "last record" told us the newest sequence number: queue the missing ranges.
     private func queueHistoryRanges() {
-        guard let newest = historyNewestSeq else { return }
+        guard let newest = historyNewestSeq else { historyRun = .failed; return }
         let lower = newest > Self.historyInitialWindow ? newest - Self.historyInitialWindow : 0
         var from = max(lower, (historyLastSeq ?? lower) &+ 1)
         if let last = historyLastSeq, last >= newest { return }
@@ -708,10 +721,11 @@ final class PumpLink: NSObject, ObservableObject {
             return GlucoseReading(date: e.date, mgdl: mgdl, trendMgdlPerMin: nil, sessionOffsetMinutes: nil)
         }
         for e in events {
-            if case .annunciation(let id, let type, let status) = e.event {
-                AlarmEngine.shared.pumpAlarm(id: id, type: type, status: status, date: e.date)
+            if case .annunciation(let id, let type, let status, _, let aux) = e.event {
+                AlarmEngine.shared.pumpAlarm(id: id, type: type, status: status, date: e.date, aux: aux)
             }
         }
+        store.addMessages(events.compactMap(PumpMessage.init))
         let newTreatments = store.addTreatments(treatments)
         let newReadings = store.merge(sgv)
         log.add("History: \(records.count) Einträge, \(newTreatments.count) neue Behandlungen (Boli \(manual), Autokorrekturen \(auto)), \(newReadings.count) Sensorwerte nachgetragen"
@@ -734,6 +748,10 @@ final class PumpLink: NSObject, ObservableObject {
                         guard let self, let op = self.current else { return }
                         self.log.add("Zeitüberschreitung: \(op)", .warning)
                         if case .read = op {} else { self.unansweredRequests += 1 }
+                        switch op {
+                        case .historyLast, .historyRange: self.historyRun = .failed
+                        default: break
+                        }
                         if self.unansweredRequests >= 3, self.recoverDeadSession() { return }
                         self.nextOperation()
                     }
@@ -743,6 +761,9 @@ final class PumpLink: NSObject, ObservableObject {
         }
         // Queue drained (also after a timed-out history range): process collected history.
         if !historyBuffer.isEmpty { processHistory() }
+        let run = historyRun
+        historyRun = .none
+        if run == .running, historyReference != nil { onCycle() }
         // Run a refresh that was requested while busy.
         if refreshPending { scheduleRefresh() }
     }
@@ -859,7 +880,7 @@ final class PumpLink: NSObject, ObservableObject {
             } else if service == PumpUUID.iddService.uppercased() {
                 // IDS RACP response: 0F 0F <request opcode> <code>; F0 = success, 06 = no records.
                 let ok = plain.count >= 4 && plain[3] == 0xF0
-                if !ok { log.add("History-RACP-Antwort \(plain.hex)", .warning) }
+                if !ok { log.add("History-RACP-Antwort \(plain.hex)", .warning); historyRun = .failed }
                 switch current {
                 case .historyLast?:
                     queueHistoryRanges()
@@ -903,14 +924,14 @@ final class PumpLink: NSObject, ObservableObject {
 
         case PumpUUID.iddStatus.uppercased():
             if let s = try? PumpStatus(plain) {
-                store.update { $0.status = s }
+                store.setStatus(s)
                 AlarmEngine.shared.sensorStatus(s)
                 onData()
             } else { log.add("IDD-Status nicht lesbar: \(plain.hex)", .warning) }
             finish { if case .read = $0 { true } else { false } }
 
         case PumpUUID.batteryLevel:
-            if let b = plain.first { store.update { $0.pumpBatteryPercent = Int(b) } }
+            if let b = plain.first { store.setPumpBattery(Int(b)) }
             finish { if case .read(_, let c) = $0 { c == PumpUUID.batteryLevel } else { false } }
 
         case PumpUUID.gstBatteryLevel.uppercased():

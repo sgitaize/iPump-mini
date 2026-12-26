@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import MiniMedKit
 import SwiftUI
 
 /// Small teaser of the "Ausblick" page on the first page: when reservoir and battery run out
@@ -55,22 +56,23 @@ struct OutlookPreview: View {
 
     private struct Item { let icon: String; let text: String }
 
-    /// "bis Mi 18 Uhr" per supply; "lernt" while the forecast has too little data.
+    /// "bis Mi 18 Uhr" for the reservoir ("lernt" while the forecast has too little data), the
+    /// battery step.
     private var supplyItems: [Item] {
         let s = store.snapshot
-        let forecaster = SupplyForecaster()
         var items: [Item] = []
-        func short(_ kind: SupplyKind) -> String? {
-            switch forecaster.forecast(kind: kind, samples: store.supplyHistory, now: Date()) {
-            case .noData: return nil
-            case .learning: return L10n.tr("lernt")
-            case let .ready(p):
-                guard let e = p.empty else { return L10n.tr("> 30 T") }
-                return p.current <= 0 ? L10n.tr("leer") : L10n.tr("bis %@", SupplyFormat.day(e.date))
+        if s.status?.reservoirAttached == true {
+            switch SupplyForecaster().forecast(samples: store.supplyHistory, now: Date()) {
+            case .noData: break
+            case .learning: items.append(Item(icon: "drop.fill", text: L10n.tr("lernt")))
+            case .ready(let p):
+                items.append(Item(icon: "drop.fill", text: p.empty == nil ? L10n.tr("> 30 T") : p.current <= 0 ? L10n.tr("leer")
+                    : L10n.tr("bis %@", SupplyFormat.day(p.empty!.date))))
             }
         }
-        if s.status?.reservoirAttached == true, let t = short(.reservoir) { items.append(Item(icon: "drop.fill", text: t)) }
-        if s.pumpBatteryPercent != nil, let t = short(.battery) { items.append(Item(icon: "battery.50", text: t)) }
+        if let level = s.pumpBatteryPercent.map(PumpBatteryLevel.init(percent:)) {
+            items.append(Item(icon: BatteryFormat.symbol(level), text: L10n.tr(level.title)))
+        }
         if items.count < 2, let end = s.sensorEnd, end > Date() {
             items.append(Item(icon: "dot.radiowaves.left.and.right", text: L10n.tr("bis %@", SupplyFormat.day(end))))
         }

@@ -7,7 +7,7 @@ struct GuideView: View {
         List {
             Section("Einrichtung") {
                 GuideItem(icon: "key", title: "Schlüsseldatenbank",
-                          text: "Die App braucht einmalig die Schlüsseldatenbank für die verschlüsselte Verbindung. Einstellungen › Pumpe › Schlüsseldatenbank › „Von OpenMinimed laden“.")
+                          text: "Die App braucht einmalig die Schlüsseldatenbank für die verschlüsselte Verbindung. Einstellungen › Pumpe & Sensor › Schlüsseldatenbank › „Von OpenMinimed laden“.")
                 GuideItem(icon: "link", title: "Pumpe koppeln",
                           text: "Die Pumpe nimmt nur ein Mobilgerät an. Eine Kopplung mit MiniMed Mobile vorher an der Pumpe entfernen. Dann „Pumpe koppeln“ in der App öffnen und der Anleitung folgen.")
                 GuideItem(icon: "sensor", title: "Sensor wählen",
@@ -40,7 +40,7 @@ struct GuideView: View {
 
             Section("Widgets") {
                 GuideItem(icon: "square.grid.2x2", title: "Widgets hinzufügen",
-                          text: "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Aussehen unter Einstellungen › Widgets.")
+                          text: "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Aussehen unter Einstellungen › Widgets & Live-Aktivität.")
                 GuideItem(icon: "platter.filled.top.iphone", title: "Live-Aktivität",
                           text: "Zeigt Wert, Trend und Änderung in der Dynamic Island. iOS beendet sie nach spätestens 8 Stunden; beim nächsten Öffnen der App startet sie neu.")
             }

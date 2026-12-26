@@ -39,7 +39,8 @@ public enum MealDetector {
               w.isComplete, gateOpen(w) else { return nil }
         let rise = w.bg[47] - w.bg[41]
         let percent = percent(score(w))
-        guard rise >= minimumRise, percent >= Double(sensitivity.rawValue) else { return nil }
+        // One high reading alone may be a sensor jump: the one before must have risen too.
+        guard rise >= minimumRise, w.bg[46] - w.bg[41] >= minimumRise / 2, percent >= Double(sensitivity.rawValue) else { return nil }
         return MealHint(date: last.date, mgdl: last.mgdl, rise: Int(rise), percent: percent)
     }
 

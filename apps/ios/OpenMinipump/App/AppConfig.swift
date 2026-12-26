@@ -31,7 +31,7 @@ struct AppConfig {
             db = imported
             source = .imported
         } else {
-            dbError = L10n.tr("Schlüsseldatenbank fehlt. Einstellungen › Pumpe › Schlüsseldatenbank.")
+            dbError = L10n.tr("Schlüsseldatenbank fehlt. Einstellungen › Pumpe & Sensor › Schlüsseldatenbank.")
         }
         return AppConfig(devGuard: DevModeGuard(devMode: devMode, testPumpSerial: serial),
                          keyDatabase: db, keyDatabaseError: dbError, keyDatabaseSource: source)

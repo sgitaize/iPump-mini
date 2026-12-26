@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Widget and Live Activity views. Shared with the app for the debug preview gallery.
 import Charts
+import MiniMedKit
 import SwiftUI
 import WidgetKit
 
@@ -196,7 +197,7 @@ struct GlucoseWidgetView: View {
         let items: [(String, String, String)] = [
             showIOB ? snapshot?.iob.map { ("syringe", L10n.tr("IOB"), insulinUnits($0, 2)) } : nil,
             snapshot?.reservoir.map { ("cylinder", L10n.tr("Reservoir"), insulinUnits($0, 0)) },
-            snapshot?.pumpBattery.map { ("battery.75percent", L10n.tr("Akku"), "\($0) %") },
+            snapshot?.pumpBattery.map { ("battery.75percent", L10n.tr("Akku"), L10n.tr(PumpBatteryLevel(percent: $0).title)) },
             snapshot?.sensorEnd.map { ("sensor", L10n.tr("Sensor"), sensorLeft($0)) },
         ].compactMap { $0 }
         return Group {

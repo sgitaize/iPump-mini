@@ -42,7 +42,9 @@ enum GlucoseSpeech {
             return L10n.tr("Keine Werte vorhanden. Ist iPump-mini mit der Pumpe verbunden?")
         }
         let minutes = max(0, Int(now.timeIntervalSince(latest.date) / 60))
-        let value = "\(unit.format(latest.mgdl)) \(unit.label)"
+        let limit = "\(unit.format(latest.mgdl).dropFirst(2)) \(unit.label)"
+        let value = latest.mgdl == OutOfRange.below ? L10n.tr("Unter %@", limit)
+            : latest.mgdl == OutOfRange.above ? L10n.tr("Über %@", limit) : "\(unit.format(latest.mgdl)) \(unit.label)"
         var parts: [String] = []
         if now.timeIntervalSince(latest.date) > staleAfter {
             parts.append(L10n.tr("Achtung, kein aktueller Wert. Der letzte war %@ vor %d Minuten.", value, minutes))

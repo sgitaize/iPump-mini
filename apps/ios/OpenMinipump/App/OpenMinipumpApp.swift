@@ -96,13 +96,17 @@ final class AppModel: ObservableObject {
         let uploader = uploader
         let health = health
         let demo = DemoMode.isOn
+        let store = store
         link = PumpLink(config: config, store: store, log: log, bluetooth: !demo, onData: {
             Watchdog.arm()
+            Self.checkRange(store: store)
         }, onHistory: { oldest in
             uploader.historyAdded(oldestReading: oldest)
             health.historyAdded(oldestReading: oldest)
+        }, onCycle: {
+            AlarmEngine.shared.checkMeal(readings: store.readings, treatments: store.treatments)
+            Reminders.update(store: store)
         })
-        let store = store
         store.onNewReading = { [weak self] in
             store.shared.recordWake()
             self?.keepAPIAwake()
@@ -159,6 +163,16 @@ final class AppModel: ObservableObject {
             uploader.newReading()
         }
         #endif
+    }
+
+    /// Below or above the measuring range there is no new sensor value that would trigger alarm and
+    /// widgets; the pump status does it instead, once per status read.
+    private static var rangeStatus: Date?
+    private static func checkRange(store: DataStore) {
+        guard let r = store.outOfRange, r.date != rangeStatus else { return }
+        rangeStatus = r.date
+        AlarmEngine.shared.outOfRange(r)
+        WidgetBridge.update(store: store)
     }
 
     func restartAPI() {

@@ -20,6 +20,24 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 }
 
+/// Marker values for "below 50" and "above 400", where the pump sends no number. Real values are
+/// 40–400 (`DataStore.plausibleRange`), so they cannot be confused. Display only: never stored,
+/// uploaded or evaluated as a glucose value.
+enum OutOfRange {
+    static let below = 39
+    static let above = 401
+
+    static func marker(sensorMessageState: UInt8) -> Int? {
+        switch sensorMessageState {
+        case 0x09: below
+        case 0x0A: above
+        default: nil
+        }
+    }
+
+    static func isMarker(_ mgdl: Int) -> Bool { mgdl == below || mgdl == above }
+}
+
 /// Glucose unit for display. Upload and API stay in mg/dL (Nightscout convention).
 enum GlucoseUnit: String, CaseIterable, Identifiable {
     case mgdl, mmol
@@ -27,6 +45,12 @@ enum GlucoseUnit: String, CaseIterable, Identifiable {
     var label: String { self == .mgdl ? "mg/dL" : "mmol/L" }
 
     func format(_ mgdl: Int) -> String {
+        if mgdl == OutOfRange.below { return "< " + number(50) }
+        if mgdl == OutOfRange.above { return "> " + number(400) }
+        return number(mgdl)
+    }
+
+    private func number(_ mgdl: Int) -> String {
         self == .mgdl ? "\(mgdl)" : String(format: "%.1f", locale: L10n.locale, Double(mgdl) / 18.0182)
     }
 

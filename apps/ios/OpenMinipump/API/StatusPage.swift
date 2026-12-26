@@ -52,7 +52,7 @@ enum StatusPage {
         tiles.append(("Basalrate", basal, nil))
         tiles.append(("Zeit im Zielbereich", s.timeInRange.map { "\($0.inRangePercent) %" } ?? "–",
                       s.timeInRange.map { "↑ \($0.abovePercent) %  ↓ \($0.belowPercent) %" }))
-        tiles.append(("Pumpenbatterie", s.pumpBatteryPercent.map { "\($0) %" } ?? "–", nil))
+        tiles.append(("Pumpenbatterie", s.pumpBatteryPercent.map { PumpBatteryLevel(percent: $0).title } ?? "–", nil))
         let sensorDetail: String? = s.sensorEnd.map { end in
             let m = Int(end.timeIntervalSince(now) / 60)
             if m <= 0 { return "abgelaufen" }

@@ -8,6 +8,8 @@ struct ContentView: View {
     @EnvironmentObject private var link: PumpLink
     @State private var showPairing = false
     @State private var showSettings = false
+    @AppStorage(Feature.statistics.key) private var showStatistics = Feature.statistics.isOnByDefault
+    @AppStorage(Feature.pumpMessages.key) private var showMessages = Feature.pumpMessages.isOnByDefault
     /// Selected insulin time block; tapping anywhere else clears it.
     @State private var insulinSelection: Date?
     /// Selected sensor value (its timestamp).
@@ -30,13 +32,18 @@ struct ContentView: View {
         if ProcessInfo.processInfo.arguments.contains("-widgetGallery") {
             WidgetGallery()
         } else if let screen = Self.debugScreen {
-            // Screenshots: open a screen directly (-screen alarms|settings|guide|terms|about).
+            // Screenshots: open a screen directly (-screen settings|features|reminders|
+            // alarms|statistics|messages|guide|terms|about).
             switch screen {
             case "settings": SettingsView()
             default:
                 NavigationStack {
                     switch screen {
                     case "alarms": AlarmSettingsView()
+                    case "features": FeaturesView()
+                    case "reminders": RemindersView()
+                    case "statistics": StatisticsView()
+                    case "messages": PumpMessagesView()
                     case "guide": GuideView()
                     case "terms": TermsView()
                     default: AboutView()
@@ -83,7 +90,9 @@ struct ContentView: View {
     @ViewBuilder
     private var outlookPage: some View {
         SupplyCard()
+        if showStatistics { StatisticsCard() }
         PatternCard()
+        if showMessages { PumpMessagesCard() }
         Text("Nur zur Information. Keine Therapieentscheidungen auf Basis dieser App treffen – maßgeblich ist die Anzeige der Pumpe. Kein Medizinprodukt, nicht mit Medtronic verbunden.")
             .font(.footnote)
             .foregroundStyle(.secondary)
@@ -222,12 +231,15 @@ struct GlucoseHeader: View {
     @AppStorage(Prefs.unitKey, store: Prefs.defaults) private var unitRaw = GlucoseUnit.mgdl.rawValue
     @AppStorage(Prefs.lowKey, store: Prefs.defaults) private var low = 70
     @AppStorage(Prefs.highKey, store: Prefs.defaults) private var high = 180
+    /// Read here so that the header follows the switch.
+    @AppStorage(Feature.outOfRange.key) private var outOfRange = Feature.outOfRange.isOnByDefault
     private var unit: GlucoseUnit { GlucoseUnit(rawValue: unitRaw) ?? .mgdl }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             VStack(spacing: 4) {
-                if let r = store.latest {
+                if let r = store.displayed {
+                    let outside = OutOfRange.isMarker(r.mgdl)
                     let age = context.date.timeIntervalSince(r.date)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(verbatim: unit.format(r.mgdl))
@@ -239,7 +251,9 @@ struct GlucoseHeader: View {
                     }
                     HStack(spacing: 12) {
                         Text(verbatim: unit.label)
-                        if let d = delta { Text(verbatim: unit.formatDelta(d)) }
+                        if outside {
+                            Text(r.mgdl == OutOfRange.below ? "unter dem Messbereich" : "über dem Messbereich")
+                        } else if let d = delta { Text(verbatim: unit.formatDelta(d)) }
                         Text(ageText(age))
                     }
                     .font(.subheadline)
@@ -281,6 +295,7 @@ struct GlucoseChart: View {
     @AppStorage(Prefs.lowKey, store: Prefs.defaults) private var low = 70
     @AppStorage(Prefs.highKey, store: Prefs.defaults) private var high = 180
     private var unit: GlucoseUnit { GlucoseUnit(rawValue: unitRaw) ?? .mgdl }
+    @AppStorage(Feature.forecast.key) private var showForecast = Feature.forecast.isOnByDefault
     @Binding var insulinSelection: Date?
     @Binding var glucoseSelection: Date?
     /// What a running drag scrubs through; decided by its first movement.
@@ -372,7 +387,9 @@ struct GlucoseChart: View {
         let from = Date().addingTimeInterval(-Double(hours) * 3600)
         let points = store.readings.filter { $0.date >= from }
         let events = store.treatments.filter { $0.date >= from }
-        let yMax = max(250, (points.map(\.mgdl).max() ?? 0) + 40)
+        let forecast = showForecast && store.outOfRange == nil
+            ? GlucoseForecast.latest(readings: store.readings, treatments: store.treatments, now: Date()) : nil
+        let yMax = max(250, max(points.map(\.mgdl).max() ?? 0, forecast?.mgdl ?? 0) + 40)
         let segments = insulinSegments(store.treatments.filter { $0.date >= from.addingTimeInterval(-binSize) }, from: from)
         let selected = insulinSelection.map(block(for:))
         Picker("Zeitraum", selection: $hours) {
@@ -404,6 +421,17 @@ struct GlucoseChart: View {
                 PointMark(x: .value("Zeit", r.date), y: .value("mg/dL", r.mgdl))
                     .symbolSize(r.date == glucoseSelection ? 90 : hours > 6 ? 10 : 24)
                     .foregroundStyle(RangeColor.color(r.mgdl, low: low, high: high, neutral: .primary))
+            }
+            if let forecast, let last = points.last {
+                ForEach([(last.date, last.mgdl), (forecast.date, forecast.mgdl)], id: \.0) { p in
+                    LineMark(x: .value("Zeit", p.0), y: .value("mg/dL", p.1))
+                        .foregroundStyle(.secondary)
+                        .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 4]))
+                }
+                PointMark(x: .value("Zeit", forecast.date), y: .value("mg/dL", forecast.mgdl))
+                    .symbol(.circle.strokeBorder(lineWidth: 1.5))
+                    .symbolSize(36)
+                    .foregroundStyle(.secondary)
             }
             ForEach(events.filter { $0.kind == .suspend || $0.kind == .resume }) { t in
                 RuleMark(x: .value("Zeit", t.date))
@@ -447,7 +475,7 @@ struct GlucoseChart: View {
                 }
             }
         }
-        .chartXScale(domain: from...Date())
+        .chartXScale(domain: from...(forecast.map { max($0.date.addingTimeInterval(120), Date()) } ?? Date()))
         .chartXAxis {
             AxisMarks(values: .stride(by: .hour, count: hours <= 6 ? 1 : hours <= 12 ? 2 : 4)) { value in
                 AxisGridLine()
@@ -537,6 +565,7 @@ struct GlucoseChart: View {
             Text("Wert oder Insulin-Balken antippen für Details").font(.caption2).foregroundStyle(.secondary)
         }
         ChartLegend()
+        if showForecast { ForecastNote(forecast: forecast?.mgdl) }
     }
 }
 
@@ -626,7 +655,7 @@ struct ValueGrid: View {
                  detail: s.basal?.tempBasalUnitsPerHour != nil ? L10n.tr("temporär") : s.algorithm?.shieldState == .autoBasal ? L10n.tr("von SmartGuard gesteuert") : nil)
             Tile(title: "Zeit im Zielbereich", value: s.timeInRange.map { "\($0.inRangePercent) %" },
                  detail: s.timeInRange.map { "↑ \($0.abovePercent) %  ↓ \($0.belowPercent) %" })
-            Tile(title: "Pumpenbatterie", value: s.pumpBatteryPercent.map { "\($0) %" })
+            Tile(title: "Pumpenbatterie", value: s.pumpBatteryPercent.map { L10n.tr(PumpBatteryLevel(percent: $0).title) })
             Tile(title: "Sensor", value: s.status.map { $0.sensorOK ? L10n.tr("Sensor ok") : L10n.tr($0.sensorMessage) },
                  detail: s.sensorEnd.map { expiry(Int($0.timeIntervalSinceNow / 60)) },
                  systemImage: s.status.map { $0.sensorOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill" },
@@ -823,7 +852,8 @@ struct SensorAlertBanner: View {
     @EnvironmentObject private var store: DataStore
 
     var body: some View {
-        if let status = store.snapshot.status, !status.sensorOK, !DemoMode.isOn {
+        if let status = store.snapshot.status, !status.sensorOK, !DemoMode.isOn, store.outOfRange == nil {
+            let alert = PumpMessageLog.latestSensorAlert(store.pumpMessages, now: Date())
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "sensor.fill").foregroundStyle(.orange).font(.title3)
                 VStack(alignment: .leading, spacing: 2) {
@@ -832,6 +862,11 @@ struct SensorAlertBanner: View {
                          ? L10n.tr("Der Sensor wird aktualisiert und liefert vorübergehend keine Werte. Bitte abwarten, die Pumpe meldet sich, wenn er wieder bereit ist.")
                          : L10n.tr("Die Pumpe meldet ein Problem mit dem Sensor. Bitte an der Pumpe prüfen."))
                         .font(.subheadline).foregroundStyle(.secondary)
+                    if let alert {
+                        let parts = [PumpMessageText.title(alert), alert.detail.map { PumpMessageText.detail($0, unit: Prefs.unit) }]
+                        Text(verbatim: "\(alert.date.formatted(date: .omitted, time: .shortened)): \(parts.compactMap { $0 }.joined(separator: ". "))")
+                            .font(.subheadline)
+                    }
                 }
                 Spacer(minLength: 0)
             }

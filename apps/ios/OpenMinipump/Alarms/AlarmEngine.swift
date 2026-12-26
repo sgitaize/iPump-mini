@@ -171,9 +171,42 @@ final class AlarmEngine: ObservableObject {
         }
     }
 
+    /// The pump reports "below / above range" instead of a number. Called with every status, so the
+    /// alarm repeats like the one for a number. `reading` carries the marker value (`OutOfRange`).
+    func outOfRange(_ reading: GlucoseReading, now: Date = Date()) {
+        guard !DemoMode.isOn, now.timeIntervalSince(reading.date) < 10 * 60 else { return }
+        let below = reading.mgdl == OutOfRange.below
+        let kinds: [GlucoseAlarmKind] = below ? [.urgentLow, .low] : [.high]
+        for kind in GlucoseAlarmKind.allCases where !kinds.contains(kind) { clear(kind.rawValue) }
+        guard let kind = kinds.first(where: { config.glucose[$0]?.enabled == true }), let rule = config.glucose[kind] else { return }
+        let unit = Prefs.unit
+        let limit = "\(unit.format(reading.mgdl).dropFirst(2)) \(unit.label)"
+        fire(key: kind.rawValue, title: kind.title,
+             body: below ? L10n.tr("Unter %@. Die Pumpe zeigt keinen genauen Wert.", limit)
+                         : L10n.tr("Über %@. Die Pumpe zeigt keinen genauen Wert.", limit),
+             urgent: below, ignoresMute: kind == .urgentLow, repeatMinutes: rule.repeatMinutes, now: now)
+    }
+
+    // MARK: Meal
+
+    private static let mealKey = "meal"
+
+    /// Hint that a meal may be missing in the pump. Never names a dose.
+    func checkMeal(readings: [GlucoseReading], treatments: [Treatment], now: Date = Date()) {
+        guard Feature.mealHint.isOn, !DemoMode.isOn,
+              let hint = MealDetector.check(readings: readings, treatments: treatments, sensitivity: Feature.mealSensitivity,
+                                            lastHint: lastFired[Self.mealKey], now: now) else { return }
+        log?.add(String(format: "Mahlzeit vermutet (%.0f %%)", hint.percent))
+        let unit = Prefs.unit
+        fire(key: Self.mealKey, title: L10n.tr("Mahlzeit nicht eingegeben?"),
+             body: L10n.tr("Dein Wert steigt seit 30 Minuten um %@ %@. In der Pumpe stehen keine Kohlenhydrate. Jetzt %@ %@.",
+                           unit.format(hint.rise), unit.label, unit.format(hint.mgdl), unit.label),
+             urgent: false, ignoresMute: false, repeatMinutes: Int(MealDetector.pause / 60), now: now)
+    }
+
     // MARK: Pump
 
-    func pumpAlarm(id: UInt16, type: UInt16, status: UInt8, date: Date, now: Date = Date()) {
+    func pumpAlarm(id: UInt16, type: UInt16, status: UInt8, date: Date, aux: [UInt8] = [], now: Date = Date()) {
         log?.add(String(format: "Alarm-Eintrag der Pumpe: id %d, Typ 0x%04X, Status 0x%02X, %@", Int(id), Int(type), Int(status),
                         date.formatted(date: .omitted, time: .shortened)))
         guard status == 0x33, now.timeIntervalSince(date) < 30 * 60, !seenPumpAlarms.contains(id) else { return }
@@ -183,8 +216,11 @@ final class AlarmEngine: ObservableObject {
         let info = PumpAlarms.info(for: type)
         log?.add("Pumpenmeldung: \(info.title) (\(info.category.title))")
         guard config.pump[info.category] == true else { return }
+        let message = PumpMessage(id: 0, date: date, source: .alert, code: type, alertID: id, status: status, aux: aux)
         fire(key: "pump.\(id)", title: L10n.tr("Pumpe: %@", L10n.tr(info.title)),
-             body: L10n.tr("Meldung der Pumpe um %@. Bitte an der Pumpe prüfen.", date.formatted(date: .omitted, time: .shortened)),
+             body: [PumpMessageText.explanation(message, unit: Prefs.unit),
+                    L10n.tr("Meldung der Pumpe um %@. Bitte an der Pumpe prüfen.", date.formatted(date: .omitted, time: .shortened)),
+                    PumpMessageText.code(message)].compactMap { $0 }.joined(separator: " "),
              urgent: info.urgent, ignoresMute: info.urgent, repeatMinutes: 0, now: now)
     }
 
@@ -203,6 +239,8 @@ final class AlarmEngine: ObservableObject {
         log?.add("Sensorstatus: \(text)")
         clear("sensor")
         guard !status.sensorOK, config.pump[.sensor] == true else { return }
+        // Below / above range is a glucose alarm, not a sensor problem.
+        if Feature.outOfRange.isOn, OutOfRange.marker(sensorMessageState: status.sensorMessageState) != nil { return }
         let updating = status.sensorMessageState == 0x02
         fire(key: "sensor", title: L10n.tr("Sensor: %@", L10n.tr(text)),
              body: updating ? L10n.tr("Der Sensor wird aktualisiert und liefert vorübergehend keine Werte. Bitte abwarten, die Pumpe meldet sich, wenn er wieder bereit ist.")

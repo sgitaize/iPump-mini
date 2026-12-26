@@ -26,7 +26,7 @@ struct WidgetSnapshot: Codable, Equatable {
     var delta: Int? {
         guard points.count >= 2 else { return nil }
         let a = points[points.count - 1], b = points[points.count - 2]
-        guard a.date.timeIntervalSince(b.date) < 15 * 60 else { return nil }
+        guard a.date.timeIntervalSince(b.date) < 15 * 60, !OutOfRange.isMarker(a.mgdl) else { return nil }
         return a.mgdl - b.mgdl
     }
 

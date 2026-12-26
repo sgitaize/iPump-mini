@@ -15,6 +15,12 @@ final class DataStore: ObservableObject {
     @Published private(set) var iobHistory: [IOBSample] = []
     /// Reservoir and pump battery over time (about every 15 min, 30 days) for the supply forecast.
     @Published private(set) var supplyHistory: [SupplySample] = []
+    /// Steps of the pump battery over the last year, see `BatteryModel`.
+    @Published private(set) var batteryRuns: [BatteryRun] = []
+    /// Alerts, stops and SmartGuard changes from the pump history (30 days).
+    @Published private(set) var pumpMessages: [PumpMessage] = []
+    /// When the pump status was read last (`snapshot.updatedAt` also moves with other values).
+    @Published private(set) var statusAt: Date?
 
     /// Thread-safe view for the API server (runs on its own queue).
     let shared = SharedData()
@@ -40,6 +46,9 @@ final class DataStore: ObservableObject {
         var treatments: [Treatment]?
         var iobHistory: [IOBSample]?
         var supplyHistory: [SupplySample]?
+        var batteryRuns: [BatteryRun]?
+        var pumpMessages: [PumpMessage]?
+        var statusAt: Date?
     }
 
     /// `fileURL` is only overridden by tests (own file instead of the real store).
@@ -54,11 +63,30 @@ final class DataStore: ObservableObject {
             treatments = p.treatments ?? []
             iobHistory = p.iobHistory ?? []
             supplyHistory = p.supplyHistory ?? []
+            pumpMessages = p.pumpMessages ?? []
+            statusAt = p.statusAt
+            if let runs = p.batteryRuns {
+                batteryRuns = runs
+            } else {   // older store: the last 30 days are in the supply history
+                for s in supplyHistory { if let b = s.battery { BatteryLog.record(percent: Int(b), at: s.date, into: &batteryRuns) } }
+            }
         }
         publish()
     }
 
     var latest: GlucoseReading? { readings.last }
+
+    /// Outside 50–400 mg/dL the pump sends no number, only "below / above range". A reading with a
+    /// marker value then stands in for the last number, which would look current but is not.
+    var outOfRange: GlucoseReading? {
+        guard Feature.outOfRange.isOn, let status = snapshot.status, let at = statusAt, status.sensorOn, !status.sensorSignalLost,
+              let marker = OutOfRange.marker(sensorMessageState: status.sensorMessageState),
+              latest.map({ $0.date <= at.addingTimeInterval(120) }) ?? true else { return nil }
+        return GlucoseReading(date: at, mgdl: marker, trendMgdlPerMin: nil, sessionOffsetMinutes: nil)
+    }
+
+    /// What the app shows as the current value.
+    var displayed: GlucoseReading? { outOfRange ?? latest }
 
     /// IOB sample closest to `date` (within 5 min).
     func iob(at date: Date) -> Double? {
@@ -100,6 +128,8 @@ final class DataStore: ObservableObject {
         }
         var s = PumpSnapshot(updatedAt: now)
         s.pumpBatteryPercent = 75
+        batteryRuns = Self.demoBatteryRuns(now: now)
+        pumpMessages = Self.demoMessages(now: now)
         s.transmitterBatteryPercent = 100
         s.sensorEnd = now.addingTimeInterval(3 * 86400 + 5 * 3600)
         snapshot = s
@@ -141,15 +171,42 @@ final class DataStore: ObservableObject {
         }
     }
 
+    /// Two earlier batteries and the current one, "high" since yesterday.
+    static func demoBatteryRuns(now: Date) -> [BatteryRun] {
+        let steps: [(PumpBatteryLevel, Double, Double)] = [
+            (.full, 24, 20), (.high, 20, 17), (.medium, 17, 14.5), (.low, 14.5, 13.5),
+            (.full, 13.5, 9.8), (.high, 9.8, 6.6), (.medium, 6.6, 4.2), (.low, 4.2, 3.6),
+            (.full, 3.6, 1), (.high, 1, 0),
+        ]
+        return steps.map { BatteryRun(level: $0.0, first: now.addingTimeInterval(-$0.1 * 86400), last: now.addingTimeInterval(-$0.2 * 86400 - ($0.2 > 0 ? 300 : 0))) }
+    }
+
+    static func demoMessages(now: Date) -> [PumpMessage] {
+        func at(_ hours: Double) -> Date { now.addingTimeInterval(-hours * 3600) }
+        func alert(_ seq: UInt32, _ hours: Double, _ code: UInt16, _ status: UInt8 = 0x33, silenced: Bool = false, _ aux: [UInt8] = []) -> PumpMessage {
+            PumpMessage(id: seq, date: at(hours), source: .alert, code: code, alertID: UInt16(seq / 10), status: status, silenced: silenced, aux: aux)
+        }
+        return [
+            PumpMessage(id: 10, date: at(75), source: .smartGuard, code: 2),
+            PumpMessage(id: 15, date: at(74), source: .smartGuard, code: 0),
+            alert(20, 52, 0x069, 0x33, [0xC8, 0, 0, 0xFF]), alert(21, 51.8, 0x069, 0x55, [0xC8, 0, 0, 0xFF]),
+            PumpMessage(id: 30, date: at(50), source: .stopped, code: 5),
+            PumpMessage(id: 35, date: at(49.9), source: .restarted, code: 1),
+            alert(40, 27, 0x321, 0x33, silenced: true, [6, 0]), alert(41, 26.8, 0x321, 0x55, silenced: true, [6, 0]),
+            PumpMessage(id: 50, date: at(9), source: .stopped, code: 0x0A),
+            PumpMessage(id: 55, date: at(8.4), source: .restarted, code: 5),
+        ]
+    }
+
     /// Ten days of supply samples that end at the demo status (142 U, 75 %): reservoir changed
-    /// about 4 days ago, battery drops about 4 % a day, consumption with meal peaks.
+    /// about 4 days ago, consumption with meal peaks.
     static func demoSupplyHistory(now: Date) -> [SupplySample] {
         let cal = Calendar.current
-        var reservoir = 142.0, battery = 75.0
+        var reservoir = 142.0
         var out: [SupplySample] = []
         for i in 0..<(10 * 96) {
             let date = now.addingTimeInterval(-Double(i) * 900)
-            out.append(SupplySample(date: date, reservoir: reservoir.rounded(), battery: battery.rounded()))
+            out.append(SupplySample(date: date, reservoir: reservoir.rounded(), battery: 75))
             let hour = cal.component(.hour, from: date)
             let wd = cal.component(.weekday, from: date)
             let day = Int((cal.startOfDay(for: date).timeIntervalSince1970 / 86400).rounded())
@@ -158,8 +215,6 @@ final class DataStore: ObservableObject {
             rate *= 1 + 0.08 * sin(Double(day) * 1.7)
             reservoir += rate / 4
             if reservoir > 300 { reservoir = 12 }                             // earlier reservoir
-            battery += 4.0 / 96
-            if battery > 100 { battery = 8 }                                  // earlier battery
         }
         return out.reversed()
     }
@@ -243,6 +298,27 @@ final class DataStore: ObservableObject {
         return new
     }
 
+    /// Stored basal rates are wrong for times with SmartGuard (written before that was known).
+    func resetBasalRates() {
+        treatments.removeAll { $0.kind == .basalChange }
+        touched()
+    }
+
+    func addMessages(_ incoming: [PumpMessage]) {
+        if PumpMessageLog.merge(incoming, into: &pumpMessages, now: Date()) { touched() }
+    }
+
+    /// Battery value straight from the pump.
+    func setPumpBattery(_ percent: Int) {
+        if persistenceEnabled { BatteryLog.record(percent: percent, at: Date(), into: &batteryRuns) }
+        update { $0.pumpBatteryPercent = percent }
+    }
+
+    func setStatus(_ status: PumpStatus, at date: Date = Date()) {
+        statusAt = date
+        update { $0.status = status }
+    }
+
     func resetTreatments() {
         treatments = []
         touched()
@@ -284,7 +360,8 @@ final class DataStore: ObservableObject {
     private func save() {
         guard persistenceEnabled else { return }
         let p = Persisted(readings: readings, snapshot: snapshot, lastDataAt: lastDataAt, treatments: treatments,
-                          iobHistory: iobHistory, supplyHistory: supplyHistory)
+                          iobHistory: iobHistory, supplyHistory: supplyHistory,
+                          batteryRuns: batteryRuns, pumpMessages: pumpMessages, statusAt: statusAt)
         if let data = try? JSONEncoder().encode(p) {
             try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }

@@ -78,6 +78,7 @@ final class InsightTests: XCTestCase {
         XCTAssertEqual(h?.mgdl, 201)
         XCTAssertEqual(h?.rise, 80)
         XCTAssertNil(hint([Int](repeating: 160, count: 48)))
+        XCTAssertNil(hint([Int](repeating: 110, count: 47) + [140]), "a single jump")
     }
 
     func testMealHintStaysQuiet() {

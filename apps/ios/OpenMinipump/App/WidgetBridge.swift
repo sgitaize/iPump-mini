@@ -60,7 +60,8 @@ enum WidgetBridge {
 
     static func makeSnapshot(store: DataStore) -> WidgetSnapshot {
         let from = Date().addingTimeInterval(-6 * 3600)
-        let points = store.readings.filter { $0.date >= from }.map { WidgetSnapshot.Point(date: $0.date, mgdl: $0.mgdl) }
+        let points = (store.readings.filter { $0.date >= from } + [store.outOfRange].compactMap { $0 })
+            .map { WidgetSnapshot.Point(date: $0.date, mgdl: $0.mgdl) }
         let s = store.snapshot
         let mode: String? = switch s.algorithm?.shieldState {
         case .autoBasal: "smartguard"
@@ -68,7 +69,7 @@ enum WidgetBridge {
         case .openLoop: "manual"
         case nil: nil
         }
-        let snapshot = WidgetSnapshot(points: points, trendRate: store.latest?.trendMgdlPerMin,
+        let snapshot = WidgetSnapshot(points: points, trendRate: store.displayed?.trendMgdlPerMin,
                                       iob: s.iob?.units, updatedAt: Date(),
                                       reservoir: s.status?.reservoirUnits, pumpBattery: s.pumpBatteryPercent,
                                       mode: mode, sensorEnd: s.sensorEnd)
@@ -163,16 +164,8 @@ enum WidgetBridge {
         set { UserDefaults.standard.set(newValue, forKey: "liveActivityQuietTo"); scheduleExpiryReminder() }
     }
 
-    /// Moves `date` out of the quiet hours (to their end), if it falls into them.
     static func outsideQuietHours(_ date: Date, calendar: Calendar = .current) -> Date {
-        let from = quietFrom, to = quietTo
-        guard from != to else { return date }
-        let hour = calendar.component(.hour, from: date)
-        let quiet = from < to ? (hour >= from && hour < to) : (hour >= from || hour < to)
-        guard quiet else { return date }
-        var end = calendar.date(bySettingHour: to, minute: 0, second: 0, of: date) ?? date
-        if end <= date { end = calendar.date(byAdding: .day, value: 1, to: end) ?? date }
-        return end
+        QuietHours(from: quietFrom, to: quietTo).after(date, calendar: calendar)
     }
 
     private static func scheduleExpiryReminder() {
@@ -198,10 +191,10 @@ enum WidgetBridge {
     }
 
     private static func state(for store: DataStore) -> GlucoseActivityAttributes.ContentState? {
-        guard let r = store.latest else { return nil }
-        let readings = store.readings
+        guard let r = store.displayed else { return nil }
+        let readings = store.readings + [store.outOfRange].compactMap { $0 }
         var delta: Int?
-        if readings.count >= 2, r.date.timeIntervalSince(readings[readings.count - 2].date) < 15 * 60 {
+        if readings.count >= 2, !OutOfRange.isMarker(r.mgdl), r.date.timeIntervalSince(readings[readings.count - 2].date) < 15 * 60 {
             delta = r.mgdl - readings[readings.count - 2].mgdl
         }
         let points = readings.suffix(48).map { WidgetSnapshot.Point(date: $0.date, mgdl: $0.mgdl) }
