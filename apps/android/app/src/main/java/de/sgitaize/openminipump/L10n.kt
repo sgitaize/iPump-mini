@@ -51,7 +51,7 @@ object L10n {
         "Sensor abgelaufen" to "Sensor expired",
         "Verbindung Transmitter und Sensor prüfen" to "Check transmitter and sensor connection",
         "Sensorsignal nicht gefunden" to "Sensor signal not found",
-        "SmartGuard: Kalibrierung nicht rechtzeitig" to "SmartGuard: calibration timed out",
+        "SmartGuard: nicht rechtzeitig kalibriert" to "SmartGuard: calibration timed out",
         "Aufwärmphase nicht gestartet" to "Warm-up not started",
         "Transmitter-Batterie schwach" to "Transmitter battery low",
         "Niedriger SG-Wert" to "Low SG",

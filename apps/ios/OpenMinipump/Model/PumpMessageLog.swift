@@ -72,7 +72,7 @@ enum PumpMessageText {
         case .unitsDelivered(let u): return L10n.tr("%@ abgegeben", insulinUnits(u, 2))
         case .bolusStopped(let p, let d): return L10n.tr("%@ von %@ abgegeben", insulinUnits(d, 2), insulinUnits(p, 2))
         case .reservoirLasts(let m): return L10n.tr("Reservoir reicht noch %@", duration(m))
-        case .setAge(let days): return L10n.tr("Letzter Setwechsel vor %d Tagen", days)
+        case .setAge(let days): return L10n.tr("Letzter Katheterwechsel vor %d Tagen", days)
         case .wait(let m, let atMost): return atMost ? L10n.tr("Dauert bis zu %@", duration(m)) : L10n.tr("Dauert etwa %@", duration(m))
         case .valuesUntil(let m): return L10n.tr("Sensorwerte nur noch bis %@", time(m))
         case .deliverySuspended: return L10n.tr("Die Insulinabgabe ist gestoppt")
@@ -84,7 +84,7 @@ enum PumpMessageText {
     static func advice(_ m: PumpMessage) -> String? {
         guard m.source == .alert else { return nil }
         switch m.code {
-        case 0x321: return L10n.tr("Vorübergehend keine Sensorwerte. Bitte abwarten, die Pumpe meldet sich.")
+        case 0x321: return L10n.tr("Gerade kommen keine Sensorwerte. Warte, bis sich die Pumpe meldet.")
         case 0x346: return L10n.tr("Sensorwerte können bis zu 2 Stunden fehlen.")
         case 0x31B: return L10n.tr("Verbindung zwischen Transmitter und Sensor prüfen.")
         case 0x30D: return L10n.tr("Abstand zu anderen elektronischen Geräten halten. Die Signalsuche dauert bis zu 15 Minuten.")

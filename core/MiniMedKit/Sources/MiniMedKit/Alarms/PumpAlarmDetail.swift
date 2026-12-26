@@ -145,25 +145,25 @@ public struct PumpMessage: Codable, Equatable, Identifiable, Sendable {
     private static let reasons: [Source: [UInt16: String]] = [
         .stopped: [
             0x01: "Abgabe gestoppt: Alarm",
-            0x02: "Abgabe gestoppt: von dir",
+            0x02: "Du hast die Abgabe gestoppt",
             0x03: "Abgabe gestoppt: automatische Abschaltung",
             0x04: "Abgabe gestoppt: niedriger SG-Wert",
             0x05: "Abgabe gestoppt: Reservoir sitzt nicht richtig",
             0x0A: "Abgabe gestoppt: vor einem Tief",
         ],
         .restarted: [
-            0x01: "Abgabe fortgesetzt: von dir",
-            0x02: "Abgabe fortgesetzt: Alarm quittiert",
-            0x03: "Abgabe fortgesetzt: von dir nach Tief-Abschaltung",
+            0x01: "Du hast die Abgabe fortgesetzt",
+            0x02: "Abgabe fortgesetzt: Alarm bestätigt",
+            0x03: "Du hast die Abgabe nach einer Tief-Abschaltung fortgesetzt",
             0x04: "Abgabe fortgesetzt: maximale Pause erreicht",
             0x05: "Abgabe fortgesetzt: Wert erholt sich",
             0x06: "Abgabe fortgesetzt: Tief-Abschaltung ausgeschaltet",
         ],
         .smartGuard: [
             0x00: "SmartGuard gestartet",
-            0x01: "SmartGuard beendet: von dir",
+            0x01: "Du hast SmartGuard beendet",
             0x02: "SmartGuard beendet: Alarm",
-            0x03: "SmartGuard beendet: zu lange Sicherheitsbasal",
+            0x03: "SmartGuard beendet: zu lange in Sicherheitsbasal",
             0x04: "SmartGuard beendet: hoher SG",
         ],
     ]

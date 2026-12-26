@@ -156,7 +156,7 @@ struct AppearanceSettingsView: View {
                         Text("Dunkel").tag(AppTheme.dark.rawValue)
                     }
                 } else {
-                    Text("Dieses Design hat feste Farben. Hell und Dunkel gibt es im Design Standard. Widgets und Live-Aktivität behalten ihr Aussehen.")
+                    Text("Hell oder Dunkel kannst du nur beim Design Standard wählen. Widgets und Live-Aktivität ändern sich durch das Design nicht.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

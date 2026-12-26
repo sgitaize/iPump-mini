@@ -57,9 +57,9 @@ private struct PumpMessageRow: View {
         var parts: [String] = []
         if m.source == .alert || m.isUnknown { parts.append(PumpMessageText.code(m)) }
         if m.source == .alert, let at = entry.confirmedAt {
-            parts.append(at == m.date ? L10n.tr("quittiert") : L10n.tr("quittiert um %@", at.formatted(date: .omitted, time: .shortened)))
+            parts.append(at == m.date ? L10n.tr("bestätigt") : L10n.tr("bestätigt um %@", at.formatted(date: .omitted, time: .shortened)))
         }
-        if m.silenced { parts.append(L10n.tr("an der Pumpe stumm")) }
+        if m.silenced { parts.append(L10n.tr("an der Pumpe stummgeschaltet")) }
         if m.isUnknown { parts.append(L10n.tr("Bedeutung noch nicht bekannt")) }
         return parts.isEmpty ? L10n.tr(m.category.title) : parts.joined(separator: " · ")
     }
@@ -110,7 +110,7 @@ struct PumpMessagesView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                Text("Aus dem Speicher der Pumpe, bis zu 30 Tage. Quittieren musst du Meldungen an der Pumpe.")
+                Text("Hier siehst du die Meldungen der letzten 30 Tage. Bestätigen kannst du sie nur an der Pumpe.")
             }
             ForEach(days.keys.sorted(by: >), id: \.self) { day in
                 Section(day.formatted(.dateTime.weekday(.wide).day().month().locale(L10n.locale))) {

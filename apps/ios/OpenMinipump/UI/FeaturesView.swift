@@ -34,23 +34,23 @@ struct FeaturesView: View {
         DesignForm {
             Section {
                 FeatureToggle(.outOfRange, "Unter 50 und über 400",
-                              "Zeigt „< 50“ oder „> 400“, wenn die Pumpe keinen genauen Wert mehr hat, und löst „Dringend niedrig“ oder „Hoch“ aus.")
+                              "Zeigt „< 50“ oder „> 400“, wenn die Pumpe keinen genauen Wert mehr anzeigt. Dann kommt auch der Alarm „Dringend niedrig“ oder „Hoch“.")
                 if !outOfRange {
-                    Label("Ohne diese Funktion bleibt unter 50 der letzte Wert stehen und „Dringend niedrig“ kommt nicht.", systemImage: "exclamationmark.triangle.fill")
+                    Label("Wenn du das ausschaltest, bleibt unter 50 der letzte Wert stehen und der Alarm „Dringend niedrig“ kommt nicht.", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(.orange)
                 }
             } header: {
                 Text("Sicherheit")
             }
             Section {
-                FeatureToggle(.batteryEstimate, "Batterie-Schätzung", "Wann die Pumpenbatterie voraussichtlich schwach wird.")
-                FeatureToggle(.statistics, "Statistik", "Zielbereich, Mittelwert, Insulin und typischer Tag.")
-                FeatureToggle(.pumpMessages, "Meldungen der Pumpe", "Verlauf aller Alarme und Hinweise mit Details.")
+                FeatureToggle(.batteryEstimate, "Batterie-Schätzung", "Zeigt, wann die Batterie der Pumpe etwa schwach wird.")
+                FeatureToggle(.statistics, "Statistik", "Zeit im Zielbereich, Mittelwert, Insulin und dein typischer Tag.")
+                FeatureToggle(.pumpMessages, "Meldungen der Pumpe", "Alle Alarme und Hinweise der Pumpe zum Nachlesen.")
             } header: {
                 Text("Auf der Seite Ausblick")
             }
             Section {
-                FeatureToggle(.mealHint, "Essen vergessen", "Hinweis, wenn dein Wert wie nach einer Mahlzeit steigt und in der Pumpe keine Kohlenhydrate stehen.")
+                FeatureToggle(.mealHint, "Essen vergessen", "Meldet sich, wenn dein Wert wie nach dem Essen steigt, aber keine Kohlenhydrate eingegeben sind.")
                 if mealHint {
                     Picker("Empfindlichkeit", selection: $sensitivity) {
                         Text("Niedrig").tag(MealSensitivity.low.rawValue)
@@ -63,15 +63,15 @@ struct FeaturesView: View {
                 Text("Hinweise")
             } footer: {
                 if mealHint {
-                    Text("Höchstens ein Hinweis in 2 Stunden und nie eine Dosis. Es wird Fehlalarme und verpasste Mahlzeiten geben, etwa bei Stress oder fettem Essen. Höhere Empfindlichkeit meldet früher, aber öfter falsch.")
+                    Text("Du bekommst höchstens alle 2 Stunden einen Hinweis, nie einen Vorschlag für eine Dosis. Die App kann sich irren, zum Beispiel bei Stress oder fettem Essen. Je höher die Empfindlichkeit, desto früher kommt der Hinweis, aber desto öfter ist er falsch.")
                 }
             }
             Section {
-                FeatureToggle(.forecast, "30-Minuten-Prognose", "Zeigt gestrichelt, wo dein Wert in 30 Minuten etwa liegt. Löst nie einen Alarm aus.")
+                FeatureToggle(.forecast, "30-Minuten-Prognose", "Zeigt im Verlauf gestrichelt, wo dein Wert in 30 Minuten etwa sein wird. Löst keine Alarme aus.")
             } header: {
                 Text("Vorschau")
             } footer: {
-                Text("Kein Medizinprodukt, keine Grundlage für Therapieentscheidungen.")
+                Text("Kein Medizinprodukt. Nicht für Therapieentscheidungen nutzen.")
             }
         }
         .navigationTitle("Funktionen")
@@ -94,26 +94,26 @@ struct RemindersView: View {
     var body: some View {
         DesignForm {
             Section {
-                toggle(.sensor, L10n.tr("24 h und 3 h vorher"), $sensor)
+                toggle(.sensor, L10n.tr("24 und 3 Stunden vorher"), $sensor)
                 toggle(.infusionSet, L10n.tr("Am %d. Tag um 20 Uhr", setDays), $infusionSet)
                 if infusionSet {
                     Stepper(L10n.tr("Wechsel alle %d Tage", setDays), value: $setDays, in: 2...7)
                 }
-                toggle(.reservoir, L10n.tr("Abends, wenn es nachts leer wird"), $reservoir)
-                toggle(.battery, L10n.tr("Sobald die Stufe auf Schwach wechselt"), $battery)
+                toggle(.reservoir, L10n.tr("Abends, wenn es über Nacht leer wird"), $reservoir)
+                toggle(.battery, L10n.tr("Sobald die Batterie der Pumpe schwach ist"), $battery)
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if !engine.notificationsAllowed, sensor || infusionSet || reservoir || battery {
                         Text("Mitteilungen sind in den iPhone-Einstellungen ausgeschaltet.").foregroundStyle(.orange)
                     }
-                    Text("Den Katheterwechsel erkennt die App daran, dass das Reservoir wieder voller wird. Wechselst du nur den Katheter, merkt sie das nicht. Die Alarme der Pumpe bleiben maßgeblich.")
+                    Text("Die App erkennt den Katheterwechsel daran, dass das Reservoir wieder voller ist. Wechselst du nur den Katheter, merkt sie das nicht. Achte weiter auf die Alarme der Pumpe.")
                 }
             }
             Section {
                 hour("Ruhezeit ab", $quietFrom)
                 hour("Ruhezeit bis", $quietTo)
             } footer: {
-                Text("In der Ruhezeit kommt keine Erinnerung. Sie rückt an deren Ende, oder davor, wenn es sonst zu spät wäre. Gleiche Uhrzeiten = keine Ruhezeit.")
+                Text("In der Ruhezeit kommen keine Erinnerungen. Du bekommst sie danach, oder schon vorher, wenn es danach zu spät wäre. Wenn du keine Ruhezeit willst, stell beide Uhrzeiten gleich ein.")
             }
         }
         .navigationTitle("Erinnerungen")

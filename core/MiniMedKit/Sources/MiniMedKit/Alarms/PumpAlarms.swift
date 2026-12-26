@@ -97,7 +97,7 @@ public enum PumpAlarms {
         0x0336: .init(title: "SmartGuard: maximale Abgabe", category: .smartGuard, urgent: false),
         0x033A: .init(title: "SmartGuard aus", category: .smartGuard, urgent: false),
         0x033B: .init(title: "Sehr niedriger SG-Wert", category: .glucose, urgent: true),
-        0x033F: .init(title: "SmartGuard: Kalibrierung nicht rechtzeitig", category: .smartGuard, urgent: false),
+        0x033F: .init(title: "SmartGuard: nicht rechtzeitig kalibriert", category: .smartGuard, urgent: false),
         0x0341: .init(title: "SmartGuard: Bolus empfohlen", category: .smartGuard, urgent: false),
         0x0344: .init(title: "Seit 3 Stunden hoch", category: .glucose, urgent: false),
         0x0345: .init(title: "Kalibrierung empfohlen", category: .calibration, urgent: false),

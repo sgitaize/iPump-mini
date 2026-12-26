@@ -181,7 +181,7 @@
     <string name="pairing_step4">Die Pumpe zeigt %1$s. Wähle es aus und bestätige.</string>
     <string name="pairing_step5">Auf dem Handy erscheint eine Bluetooth-Kopplungsanfrage. Tippe auf „Koppeln“.</string>
     <string name="pairing_step6">Danach erscheinen nach kurzer Zeit die ersten Werte. Die App läuft ab jetzt im Hintergrund weiter.</string>
-    <string name="read_only_note">Die App liest nur. Sie kann keinen Bolus abgeben, keine Einstellungen ändern und keine Alarme quittieren.</string>
+    <string name="read_only_note">Die App liest nur. Sie kann keinen Bolus abgeben, keine Einstellungen ändern und keine Alarme bestätigen.</string>
     <string name="alarm_urgent_low">Dringend niedrig</string>
     <string name="alarm_low">Niedrig</string>
     <string name="alarm_high">Hoch</string>
@@ -230,7 +230,7 @@
     <string name="pebble_title">Pebble bekommt keine Werte</string>
     <string name="pebble_body">Seit %1$d Minuten hat deine Pebble keine Werte von iPump-mini abgerufen. Pebble-App und Bluetooth prüfen.</string>
     <string name="pump_alerts">Meldungen der Pumpe</string>
-    <string name="pump_alerts_footer">Die App gibt Alarme und Hinweise der Pumpe weiter, sobald die Pumpe sie meldet. Quittieren musst du sie weiterhin an der Pumpe.</string>
+    <string name="pump_alerts_footer">Die App gibt Alarme und Hinweise der Pumpe weiter, sobald die Pumpe sie meldet. Bestätigen musst du sie weiterhin an der Pumpe.</string>
     <string name="cat_delivery">Insulinabgabe</string>
     <string name="cat_supplies">Reservoir &amp; Batterie</string>
     <string name="cat_sensor">Sensor</string>

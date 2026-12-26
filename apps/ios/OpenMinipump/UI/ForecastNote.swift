@@ -22,21 +22,21 @@ struct ForecastNote: View {
                 if let forecast {
                     Text(L10n.tr("In 30 min etwa %@ %@", unit.format(forecast), unit.label)).font(.subheadline.weight(.medium))
                 } else {
-                    Text("Keine Prognose: zu viele Lücken").font(.subheadline)
+                    Text("Gerade keine Prognose, es fehlen Sensorwerte").font(.subheadline)
                 }
             }
             if let score {
-                Text(L10n.tr("Lag in den letzten 2 Wochen meist um etwa %@ daneben.",
+                Text(L10n.tr("Die Prognose lag zuletzt meist etwa %@ daneben.",
                              "\(unit.format(Int(score.error.rounded()))) \(unit.label)"))
                     .font(.caption).foregroundStyle(.secondary)
                 // Only worth a line when the forecast does not help this user.
                 if score.error >= score.unchangedError {
-                    Text("Bei dir zurzeit nicht genauer als der aktuelle Wert.").font(.caption).foregroundStyle(.secondary)
+                    Text("Damit hilft sie dir gerade nicht weiter.").font(.caption).foregroundStyle(.secondary)
                 }
             } else if scored {
-                Text("Wie genau das bei dir ist, zeigt sich nach etwa einem Tag.").font(.caption).foregroundStyle(.secondary)
+                Text("Nach etwa einem Tag siehst du hier, wie genau die Prognose ist.").font(.caption).foregroundStyle(.secondary)
             }
-            Text("Kein Medizinprodukt, keine Grundlage für Therapieentscheidungen.").font(.caption2).foregroundStyle(.secondary)
+            Text("Kein Medizinprodukt. Nicht für Therapieentscheidungen nutzen.").font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)

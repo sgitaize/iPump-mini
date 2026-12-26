@@ -40,7 +40,7 @@ struct GuideView: View {
 
             Section("Widgets") {
                 GuideItem(icon: "square.grid.2x2", title: "Widgets hinzufügen",
-                          text: "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Aussehen unter Einstellungen › Widgets & Live-Aktivität.")
+                          text: "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Das Aussehen änderst du unter Einstellungen › Widgets & Live-Aktivität.")
                 GuideItem(icon: "platter.filled.top.iphone", title: "Live-Aktivität",
                           text: "Zeigt Wert, Trend und Änderung in der Dynamic Island. iOS beendet sie nach spätestens 8 Stunden; beim nächsten Öffnen der App startet sie neu.")
             }

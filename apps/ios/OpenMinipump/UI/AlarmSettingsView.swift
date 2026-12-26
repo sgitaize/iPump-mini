@@ -70,7 +70,7 @@ struct AlarmSettingsView: View {
             } header: {
                 Text("Meldungen der Pumpe")
             } footer: {
-                Text("Die App gibt Alarme und Hinweise der Pumpe weiter, sobald die Pumpe sie meldet. Quittieren musst du sie weiterhin an der Pumpe.")
+                Text("Die App gibt Alarme und Hinweise der Pumpe weiter, sobald die Pumpe sie meldet. Bestätigen musst du sie weiterhin an der Pumpe.")
             }
 
             Section {

@@ -130,7 +130,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(e.map(\.id), [3, 1])
         XCTAssertNotNil(e[1].confirmedAt)
         XCTAssertEqual(PumpMessageText.explanation(e[1].message, unit: .mgdl),
-                       "Dauert bis zu 2 h. Vorübergehend keine Sensorwerte. Bitte abwarten, die Pumpe meldet sich.")
+                       "Dauert bis zu 2 h. Gerade kommen keine Sensorwerte. Warte, bis sich die Pumpe meldet.")
         XCTAssertEqual(PumpMessageText.code(e[1].message), "Code 801")
         XCTAssertEqual(PumpMessageLog.latestSensorAlert(store.pumpMessages, now: now)?.id, 2)
         XCTAssertEqual(DataStore(fileURL: file).pumpMessages, store.pumpMessages)
@@ -155,7 +155,7 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(BatteryFormat.level(.high, since: now.addingTimeInterval(-86400), now: now), "Hoch, seit gestern")
         let o = BatteryModel().outlook(DataStore.demoBatteryRuns(now: now), now: now)!
         XCTAssertEqual(o.batteries, 2)
-        XCTAssertTrue(BatteryFormat.outlook(o, now: now).hasPrefix("Schwach ab ca. "))
+        XCTAssertTrue(BatteryFormat.outlook(o, now: now).hasPrefix("Wird etwa "))
         XCTAssertTrue(BatteryFormat.basis(o)!.hasPrefix("Geschätzt aus deinen letzten 2 Batterien. Eingesetzt am "))
     }
 

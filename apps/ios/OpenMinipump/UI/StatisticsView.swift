@@ -188,7 +188,7 @@ struct StatisticsView: View {
             }
             .frame(height: 190)
             .accessibilityLabel(Text("Typischer Tag"))
-            Text("Linie: mittlerer Verlauf. Fläche: die Hälfte aller Werte zu dieser Uhrzeit liegt darin.")
+            Text("Die Linie zeigt deinen mittleren Verlauf. In der Fläche liegt die Hälfte deiner Werte zu dieser Uhrzeit.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -201,11 +201,11 @@ struct StatisticsView: View {
                     .foregroundStyle(s.coverage < 70 ? .orange : .secondary)
             }
             if s.insulin == nil {
-                Text("Insulin und Kohlenhydrate erscheinen, sobald ein ganzer Tag aus der Pumpe vorliegt.")
+                Text("Insulin und Kohlenhydrate siehst du hier nach dem ersten vollen Tag.")
             } else if s.treatmentDays < Double(days) - 0.5 {
-                Text(L10n.tr("Insulin und Kohlenhydrate aus %@ Tagen.", String(format: "%.1f", locale: L10n.locale, s.treatmentDays)))
+                Text(L10n.tr("Insulin und Kohlenhydrate sind der Durchschnitt aus %@ Tagen.", String(format: "%.1f", locale: L10n.locale, s.treatmentDays)))
             }
-            Text("Der GMI ist eine Schätzung aus dem Mittelwert und ersetzt keinen Laborwert. Nur zur Information, keine Therapieempfehlung.")
+            Text("Der GMI wird aus deinem Mittelwert geschätzt und ersetzt keinen Laborwert. Er ist keine Therapieempfehlung.")
         }
         .font(.caption)
         .foregroundStyle(.secondary)

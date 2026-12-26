@@ -199,7 +199,7 @@ final class AlarmEngine: ObservableObject {
         log?.add(String(format: "Mahlzeit vermutet (%.0f %%)", hint.percent))
         let unit = Prefs.unit
         fire(key: Self.mealKey, title: L10n.tr("Mahlzeit nicht eingegeben?"),
-             body: L10n.tr("Dein Wert steigt seit 30 Minuten um %@ %@. In der Pumpe stehen keine Kohlenhydrate. Jetzt %@ %@.",
+             body: L10n.tr("Dein Wert ist in 30 Minuten um %@ %@ gestiegen, auf %@ %@. In der Pumpe sind keine Kohlenhydrate eingegeben.",
                            unit.format(hint.rise), unit.label, unit.format(hint.mgdl), unit.label),
              urgent: false, ignoresMute: false, repeatMinutes: Int(MealDetector.pause / 60), now: now)
     }

@@ -52,7 +52,7 @@ struct AboutView: View {
             Section {
                 Source(title: "OpenMinimed", detail: "Protokoll-Dokumentation, PythonSake, JavaSake, PythonPumpConnector (GPL-3.0). Die SAKE-Implementierung dieser App ist ein Swift-Port davon.",
                        url: "https://github.com/OpenMinimed")
-                Source(title: "OpenMinimed/PebbleOS", detail: "Essen-Erkennung und 30-Minuten-Prognose: Netze und Berechnung von Pal Marci und Morten Fyhn Amundsen (Apache-2.0), für diese App nach Swift übertragen und angepasst.",
+                Source(title: "OpenMinimed/PebbleOS", detail: "Der Hinweis auf vergessenes Essen und die 30-Minuten-Prognose stammen von Pal Marci und Morten Fyhn Amundsen (Apache-2.0). Für diese App sind sie nach Swift übertragen und angepasst.",
                        url: "https://github.com/OpenMinimed/PebbleOS")
                 NavigationLink("Apache-Lizenz 2.0") { LicenseText() }
                 Source(title: "Bluetooth SIG", detail: "Spezifikationen Insulin Delivery Service (IDS), Continuous Glucose Monitoring Service (CGMS), GATT Specification Supplement.",

@@ -25,7 +25,7 @@ enum SupplyFormat {
     }
 
     static func confidence(_ c: Double) -> String {
-        c >= 0.7 ? L10n.tr("Konfidenz hoch") : c >= 0.4 ? L10n.tr("Konfidenz mittel") : L10n.tr("Konfidenz niedrig")
+        c >= 0.7 ? L10n.tr("ziemlich sicher") : c >= 0.4 ? L10n.tr("ungefähr") : L10n.tr("noch unsicher")
     }
 
     /// Main line of a row, e.g. "Reservoir reicht bis ca. So. 14 Uhr (± 3 h)".
@@ -75,16 +75,16 @@ enum BatteryFormat {
         }
     }
 
-    /// "Schwach ab ca. Di. bis Fr."; weeks ahead with dates, weekdays would be ambiguous.
+    /// "Wird etwa zwischen Di. und Fr. schwach"; weeks ahead with dates, weekdays would be ambiguous.
     static func outlook(_ o: BatteryOutlook, now: Date, calendar: Calendar = .current) -> String {
         switch o.state {
         case .replace: return L10n.tr("Bald wechseln")
-        case .learning: return L10n.tr("Lernt noch: Schätzung ab der nächsten Batterie")
+        case .learning: return L10n.tr("Eine Schätzung gibt es ab der nächsten Batterie")
         case .lowAt(let e):
             let far = e.latest.timeIntervalSince(now) > 6 * 86400
             func text(_ d: Date) -> String { far ? d.formatted(.dateTime.day().month().locale(L10n.locale)) : weekday(d) }
-            return calendar.isDate(e.earliest, inSameDayAs: e.latest) ? L10n.tr("Schwach ab ca. %@", text(e.date))
-                : L10n.tr("Schwach ab ca. %@ bis %@", text(e.earliest), text(e.latest))
+            return calendar.isDate(e.earliest, inSameDayAs: e.latest) ? L10n.tr("Wird etwa ab %@ schwach", text(e.date))
+                : L10n.tr("Wird etwa zwischen %@ und %@ schwach", text(e.earliest), text(e.latest))
         }
     }
 

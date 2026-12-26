@@ -389,13 +389,13 @@
         }
       }
     },
-    "24 h und 3 h vorher" : {
+    "24 und 3 Stunden vorher" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "24 h and 3 h before"
+            "value" : "24 and 3 hours before"
           }
         }
       }
@@ -575,13 +575,13 @@
         }
       }
     },
-    "Abends, wenn es nachts leer wird" : {
+    "Abends, wenn es über Nacht leer wird" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the evening, if it runs out at night"
+            "value" : "In the evening, if it will run out overnight"
           }
         }
       }
@@ -608,7 +608,7 @@
         }
       }
     },
-    "Abgabe fortgesetzt: Alarm quittiert" : {
+    "Abgabe fortgesetzt: Alarm bestätigt" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -637,28 +637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delivery resumed: low suspend switched off"
-          }
-        }
-      }
-    },
-    "Abgabe fortgesetzt: von dir" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delivery resumed: by you"
-          }
-        }
-      }
-    },
-    "Abgabe fortgesetzt: von dir nach Tief-Abschaltung" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delivery resumed: by you after a low suspend"
           }
         }
       }
@@ -725,17 +703,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delivery stopped: reservoir not seated correctly"
-          }
-        }
-      }
-    },
-    "Abgabe gestoppt: von dir" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delivery stopped: by you"
           }
         }
       }
@@ -996,6 +963,16 @@
         }
       }
     },
+    "Alle Alarme und Hinweise der Pumpe zum Nachlesen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All alarms and notices from the pump to look up."
+          }
+        }
+      }
+    },
     "Alle Daten bleiben auf diesem iPhone. Die App sendet nichts an Medtronic oder CareLink und nichts an die Entwickler. Ins Internet verbindet sie sich nur, wenn du den Nightscout-Upload einschaltest oder die Schlüsseldatenbank lädst (GitHub). Die lokale API ist standardmäßig nur auf diesem Gerät erreichbar; eine Freigabe im WLAN ist optional und durch ein API-Secret geschützt." : {
       "localizations" : {
         "en" : {
@@ -1059,7 +1036,7 @@
         }
       }
     },
-    "an der Pumpe stumm" : {
+    "an der Pumpe stummgeschaltet" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1283,16 +1260,6 @@
         }
       }
     },
-    "Aus dem Speicher der Pumpe, bis zu 30 Tage. Quittieren musst du Meldungen an der Pumpe." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From the pump's memory, up to 30 days. Confirm messages on the pump."
-          }
-        }
-      }
-    },
     "Ausblick" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1483,16 +1450,6 @@
         }
       }
     },
-    "Bei dir zurzeit nicht genauer als der aktuelle Wert." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Currently no more accurate for you than the present value."
-          }
-        }
-      }
-    },
     "Bei stummgeschaltetem iPhone kommen Alarme ohne Ton – auch zeitkritische. Nachts das iPhone nicht stumm schalten." : {
       "localizations" : {
         "en" : {
@@ -1510,6 +1467,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When the iPhone is silenced, alarms come without sound. Only “critical alerts” break through the silent switch; they need an approval from Apple that self-built versions don't have."
+          }
+        }
+      }
+    },
+    "bestätigt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "confirmed"
+          }
+        }
+      }
+    },
+    "bestätigt um %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "confirmed at %@"
           }
         }
       }
@@ -1671,6 +1650,16 @@
         }
       }
     },
+    "Damit hilft sie dir gerade nicht weiter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So it is not much help to you right now."
+          }
+        }
+      }
+    },
     "Damit nur passende Werte angezeigt werden. Später änderbar in den Einstellungen." : {
       "localizations" : {
         "en" : {
@@ -1795,13 +1784,13 @@
         }
       }
     },
-    "Dein Wert steigt seit 30 Minuten um %@ %@. In der Pumpe stehen keine Kohlenhydrate. Jetzt %@ %@." : {
+    "Dein Wert ist in 30 Minuten um %@ %@ gestiegen, auf %@ %@. In der Pumpe sind keine Kohlenhydrate eingegeben." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your value has been rising for 30 minutes by %@ %@. There are no carbs in the pump. Now %@ %@."
+            "value" : "Your value rose by %@ %@ in 30 minutes, to %@ %@. No carbs have been entered in the pump."
           }
         }
       }
@@ -1816,22 +1805,22 @@
         }
       }
     },
-    "Den Katheterwechsel erkennt die App daran, dass das Reservoir wieder voller wird. Wechselst du nur den Katheter, merkt sie das nicht. Die Alarme der Pumpe bleiben maßgeblich." : {
+    "Der GMI wird aus deinem Mittelwert geschätzt und ersetzt keinen Laborwert. Er ist keine Therapieempfehlung." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app recognises a set change by the reservoir filling up again. If you only change the infusion set, it does not notice. The pump's alarms remain decisive."
+            "value" : "The GMI is estimated from your mean and does not replace a lab value. It is not a therapy recommendation."
           }
         }
       }
     },
-    "Der GMI ist eine Schätzung aus dem Mittelwert und ersetzt keinen Laborwert. Nur zur Information, keine Therapieempfehlung." : {
+    "Der Hinweis auf vergessenes Essen und die 30-Minuten-Prognose stammen von Pal Marci und Morten Fyhn Amundsen (Apache-2.0). Für diese App sind sie nach Swift übertragen und angepasst." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The GMI is an estimate from the mean and does not replace a lab value. For information only, not a therapy recommendation."
+            "value" : "The missed meal hint and the 30-minute forecast are by Pal Marci and Morten Fyhn Amundsen (Apache-2.0). They were converted to Swift and adapted for this app."
           }
         }
       }
@@ -1908,7 +1897,17 @@
         }
       }
     },
-    "Die App gibt Alarme und Hinweise der Pumpe weiter, sobald die Pumpe sie meldet. Quittieren musst du sie weiterhin an der Pumpe." : {
+    "Die App erkennt den Katheterwechsel daran, dass das Reservoir wieder voller ist. Wechselst du nur den Katheter, merkt sie das nicht. Achte weiter auf die Alarme der Pumpe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app recognises a set change when the reservoir is fuller again. If you only change the infusion set, it does not notice. Keep paying attention to the pump's alarms."
+          }
+        }
+      }
+    },
+    "Die App gibt Alarme und Hinweise der Pumpe weiter, sobald die Pumpe sie meldet. Bestätigen musst du sie weiterhin an der Pumpe." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1938,7 +1937,7 @@
         }
       }
     },
-    "Die App liest nur. Sie kann keinen Bolus abgeben, keine Einstellungen ändern und keine Alarme quittieren." : {
+    "Die App liest nur. Sie kann keinen Bolus abgeben, keine Einstellungen ändern und keine Alarme bestätigen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1975,6 +1974,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Insulin delivery is stopped"
+          }
+        }
+      }
+    },
+    "Die Linie zeigt deinen mittleren Verlauf. In der Fläche liegt die Hälfte deiner Werte zu dieser Uhrzeit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The line shows your typical course. Half of your values at that time of day are inside the area."
+          }
+        }
+      }
+    },
+    "Die Prognose lag zuletzt meist etwa %@ daneben." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The forecast was usually off by about %@ recently."
           }
         }
       }
@@ -2060,16 +2080,6 @@
         }
       }
     },
-    "Dieses Design hat feste Farben. Hell und Dunkel gibt es im Design Standard. Widgets und Live-Aktivität behalten ihr Aussehen." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This design has fixed colours. Light and dark are available in the Standard design. Widgets and Live Activity keep their look."
-          }
-        }
-      }
-    },
     "Dringend niedrig" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2112,6 +2122,60 @@
         }
       }
     },
+    "Du bekommst höchstens alle 2 Stunden einen Hinweis, nie einen Vorschlag für eine Dosis. Die App kann sich irren, zum Beispiel bei Stress oder fettem Essen. Je höher die Empfindlichkeit, desto früher kommt der Hinweis, aber desto öfter ist er falsch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You get at most one hint every 2 hours, never a suggested dose. The app can be wrong, for example with stress or fatty food. The higher the sensitivity, the earlier the hint comes, but the more often it is wrong."
+          }
+        }
+      }
+    },
+    "Du hast die Abgabe fortgesetzt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You resumed delivery"
+          }
+        }
+      }
+    },
+    "Du hast die Abgabe gestoppt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You stopped delivery"
+          }
+        }
+      }
+    },
+    "Du hast die Abgabe nach einer Tief-Abschaltung fortgesetzt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You resumed delivery after a low suspend"
+          }
+        }
+      }
+    },
+    "Du hast SmartGuard beendet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You ended SmartGuard"
+          }
+        }
+      }
+    },
     "Du nutzt die App auf eigene Verantwortung und prüfst selbst, ob die Nutzung in deinem Land zulässig ist. Sprich bei Fragen zu deiner Therapie mit deinem Diabetes-Team." : {
       "localizations" : {
         "en" : {
@@ -2149,6 +2213,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Focus (including “Sleep”) holds back normal notifications. Add iPump-mini to the Focus under “Allowed apps”, otherwise you won't hear alarms at night."
+          }
+        }
+      }
+    },
+    "Eine Schätzung gibt es ab der nächsten Batterie" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There will be an estimate from the next battery on"
           }
         }
       }
@@ -2348,16 +2423,6 @@
         }
       }
     },
-    "Essen-Erkennung und 30-Minuten-Prognose: Netze und Berechnung von Pal Marci und Morten Fyhn Amundsen (Apache-2.0), für diese App nach Swift übertragen und angepasst." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missed meal detection and 30-minute forecast: networks and calculation by Pal Marci and Morten Fyhn Amundsen (Apache-2.0), converted to Swift and adapted for this app."
-          }
-        }
-      }
-    },
     "fallend" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2546,6 +2611,27 @@
         }
       }
     },
+    "Gerade keine Prognose, es fehlen Sensorwerte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No forecast right now, sensor values are missing"
+          }
+        }
+      }
+    },
+    "Gerade kommen keine Sensorwerte. Warte, bis sich die Pumpe meldet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sensor values are coming in right now. Wait until the pump notifies you."
+          }
+        }
+      }
+    },
     "Geschätzt aus deinen letzten %d Batterien." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2685,12 +2771,22 @@
         }
       }
     },
-    "Hinweis, wenn dein Wert wie nach einer Mahlzeit steigt und in der Pumpe keine Kohlenhydrate stehen." : {
+    "Hell oder Dunkel kannst du nur beim Design Standard wählen. Widgets und Live-Aktivität ändern sich durch das Design nicht." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hint when your value rises as after a meal and there are no carbs in the pump."
+            "value" : "You can only choose light or dark with the Standard design. The design does not change widgets and Live Activity."
+          }
+        }
+      }
+    },
+    "Hier siehst du die Meldungen der letzten 30 Tage. Bestätigen kannst du sie nur an der Pumpe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here you see the messages of the last 30 days. You can only confirm them on the pump."
           }
         }
       }
@@ -2737,16 +2833,6 @@
         }
       }
     },
-    "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Aussehen unter Einstellungen › Widgets & Live-Aktivität." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold the Home or Lock Screen › Edit › Add widget › iPump-mini. Look under Settings › Widgets & Live Activity."
-          }
-        }
-      }
-    },
     "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Aussehen unter Einstellungen › Widgets." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2754,6 +2840,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Long-press the Home Screen or Lock Screen › Edit › Add widget › iPump-mini. Appearance under Settings › Widgets."
+          }
+        }
+      }
+    },
+    "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Das Aussehen änderst du unter Einstellungen › Widgets & Live-Aktivität." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold the Home or Lock Screen › Edit › Add widget › iPump-mini. You can change the look under Settings › Widgets & Live Activity."
           }
         }
       }
@@ -2774,16 +2870,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "https://…"
-          }
-        }
-      }
-    },
-    "Höchstens ein Hinweis in 2 Stunden und nie eine Dosis. Es wird Fehlalarme und verpasste Mahlzeiten geben, etwa bei Stress oder fettem Essen. Höhere Empfindlichkeit meldet früher, aber öfter falsch." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "At most one hint in 2 hours and never a dose. There will be false alarms and missed meals, for example with stress or fatty food. Higher sensitivity reports earlier but is wrong more often."
           }
         }
       }
@@ -2901,12 +2987,12 @@
         }
       }
     },
-    "In der Ruhezeit kommt keine Erinnerung. Sie rückt an deren Ende, oder davor, wenn es sonst zu spät wäre. Gleiche Uhrzeiten = keine Ruhezeit." : {
+    "In der Ruhezeit kommen keine Erinnerungen. Du bekommst sie danach, oder schon vorher, wenn es danach zu spät wäre. Wenn du keine Ruhezeit willst, stell beide Uhrzeiten gleich ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No reminders during quiet hours. They move to the end, or to just before if that would be too late. Same times = no quiet hours."
+            "value" : "There are no reminders during quiet hours. You get them afterwards, or before if afterwards would be too late. If you do not want quiet hours, set both times to the same value."
           }
         }
       }
@@ -2941,23 +3027,23 @@
         }
       }
     },
-    "Insulin und Kohlenhydrate aus %@ Tagen." : {
+    "Insulin und Kohlenhydrate siehst du hier nach dem ersten vollen Tag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will see insulin and carbs here after the first full day."
+          }
+        }
+      }
+    },
+    "Insulin und Kohlenhydrate sind der Durchschnitt aus %@ Tagen." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insulin and carbs from %@ days."
-          }
-        }
-      }
-    },
-    "Insulin und Kohlenhydrate erscheinen, sobald ein ganzer Tag aus der Pumpe vorliegt." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insulin and carbs appear once a full day has been read from the pump."
+            "value" : "Insulin and carbs are the average of %@ days."
           }
         }
       }
@@ -3186,12 +3272,12 @@
         }
       }
     },
-    "Kein Medizinprodukt, keine Grundlage für Therapieentscheidungen." : {
+    "Kein Medizinprodukt. Nicht für Therapieentscheidungen nutzen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not a medical device, no basis for therapy decisions."
+            "value" : "Not a medical device. Do not use it for therapy decisions."
           }
         }
       }
@@ -3301,16 +3387,6 @@
         }
       }
     },
-    "Keine Prognose: zu viele Lücken" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No forecast: too many gaps"
-          }
-        }
-      }
-    },
     "Keine Pumpendaten seit %d Minuten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3383,39 +3459,6 @@
         }
       }
     },
-    "Konfidenz hoch" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confidence high"
-          }
-        }
-      }
-    },
-    "Konfidenz mittel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confidence medium"
-          }
-        }
-      }
-    },
-    "Konfidenz niedrig" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confidence low"
-          }
-        }
-      }
-    },
     "Kopplungsmodus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3455,17 +3498,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Load"
-          }
-        }
-      }
-    },
-    "Lag in den letzten 2 Wochen meist um etwa %@ daneben." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was usually off by about %@ over the last 2 weeks."
           }
         }
       }
@@ -3524,17 +3556,6 @@
         }
       }
     },
-    "Lernt noch: Schätzung ab der nächsten Batterie" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still learning: estimate from the next battery on"
-          }
-        }
-      }
-    },
     "Letzte 24 h erneut hochladen" : {
       "localizations" : {
         "en" : {
@@ -3565,13 +3586,13 @@
         }
       }
     },
-    "Letzter Setwechsel vor %d Tagen" : {
+    "Letzter Katheterwechsel vor %d Tagen" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last set change %d days ago"
+            "value" : "Last infusion set change %d days ago"
           }
         }
       }
@@ -3603,16 +3624,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reads your MiniMed 780G via Bluetooth – read-only and without a cloud."
-          }
-        }
-      }
-    },
-    "Linie: mittlerer Verlauf. Fläche: die Hälfte aller Werte zu dieser Uhrzeit liegt darin." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Line: typical course. Area: half of all values at this time of day are inside."
           }
         }
       }
@@ -3811,6 +3822,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medtronic, MiniMed, CareLink, SmartGuard and Guardian are trademarks of Medtronic plc or its subsidiaries. This project is not affiliated with Medtronic and is neither supported nor reviewed by Medtronic."
+          }
+        }
+      }
+    },
+    "Meldet sich, wenn dein Wert wie nach dem Essen steigt, aber keine Kohlenhydrate eingegeben sind." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifies you when your value rises as it does after eating but no carbs have been entered."
           }
         }
       }
@@ -4054,6 +4075,16 @@
         }
       }
     },
+    "Nach etwa einem Tag siehst du hier, wie genau die Prognose ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After about a day you can see here how accurate the forecast is."
+          }
+        }
+      }
+    },
     "Nachmittags" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4267,6 +4298,17 @@
         }
       }
     },
+    "noch unsicher" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "still uncertain"
+          }
+        }
+      }
+    },
     "Nur Alarme" : {
       "localizations" : {
         "en" : {
@@ -4335,16 +4377,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Without an API secret the API stays limited to this iPhone."
-          }
-        }
-      }
-    },
-    "Ohne diese Funktion bleibt unter 50 der letzte Wert stehen und „Dringend niedrig“ kommt nicht." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without this function the last value stays on screen below 50, and “Urgent low” does not come."
           }
         }
       }
@@ -4674,28 +4706,6 @@
         }
       }
     },
-    "quittiert" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "confirmed"
-          }
-        }
-      }
-    },
-    "quittiert um %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "confirmed at %@"
-          }
-        }
-      }
-    },
     "reicht bis ca. %@ (± %@)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4929,28 +4939,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Low"
-          }
-        }
-      }
-    },
-    "Schwach ab ca. %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Low from about %@"
-          }
-        }
-      }
-    },
-    "Schwach ab ca. %@ bis %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Low from about %@ to %@"
           }
         }
       }
@@ -5363,18 +5351,7 @@
         }
       }
     },
-    "SmartGuard beendet: von dir" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SmartGuard ended: by you"
-          }
-        }
-      }
-    },
-    "SmartGuard beendet: zu lange Sicherheitsbasal" : {
+    "SmartGuard beendet: zu lange in Sicherheitsbasal" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5418,17 +5395,6 @@
         }
       }
     },
-    "SmartGuard: Kalibrierung nicht rechtzeitig" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SmartGuard: calibration not in time"
-          }
-        }
-      }
-    },
     "SmartGuard: maximale Abgabe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5447,6 +5413,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SmartGuard: min delivery"
+          }
+        }
+      }
+    },
+    "SmartGuard: nicht rechtzeitig kalibriert" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SmartGuard: not calibrated in time"
           }
         }
       }
@@ -5482,13 +5459,13 @@
         }
       }
     },
-    "Sobald die Stufe auf Schwach wechselt" : {
+    "Sobald die Batterie der Pumpe schwach ist" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As soon as the level changes to low"
+            "value" : "As soon as the pump battery is low"
           }
         }
       }
@@ -5776,6 +5753,17 @@
         }
       }
     },
+    "ungefähr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "approximate"
+          }
+        }
+      }
+    },
     "Ungültige URL" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6003,16 +5991,6 @@
         }
       }
     },
-    "Verlauf aller Alarme und Hinweise mit Details." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log of all alarms and notices with details."
-          }
-        }
-      }
-    },
     "Verlauf im großen Widget" : {
       "localizations" : {
         "en" : {
@@ -6158,27 +6136,6 @@
         }
       }
     },
-    "Vorübergehend keine Sensorwerte. Bitte abwarten, die Pumpe meldet sich." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temporarily no sensor values. Please wait, the pump will let you know."
-          }
-        }
-      }
-    },
-    "Wann die Pumpenbatterie voraussichtlich schwach wird." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When the pump battery will probably get low."
-          }
-        }
-      }
-    },
     "Warte auf Pumpe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6239,6 +6196,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Which sensor do you use?"
+          }
+        }
+      }
+    },
+    "Wenn du das ausschaltest, bleibt unter 50 der letzte Wert stehen und der Alarm „Dringend niedrig“ kommt nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you turn this off, the last value stays on screen below 50 and the “Urgent low” alarm does not come."
           }
         }
       }
@@ -6335,16 +6302,6 @@
         }
       }
     },
-    "Wie genau das bei dir ist, zeigt sich nach etwa einem Tag." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How accurate this is for you will show after about a day."
-          }
-        }
-      }
-    },
     "Wie System" : {
       "localizations" : {
         "en" : {
@@ -6355,12 +6312,34 @@
         }
       }
     },
-    "Zeigt gestrichelt, wo dein Wert in 30 Minuten etwa liegt. Löst nie einen Alarm aus." : {
+    "Wird etwa ab %@ schwach" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dashed line showing roughly where your value will be in 30 minutes. Never triggers an alarm."
+            "value" : "Will be low from about %@"
+          }
+        }
+      }
+    },
+    "Wird etwa zwischen %@ und %@ schwach" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will get low between about %@ and %@"
+          }
+        }
+      }
+    },
+    "Zeigt im Verlauf gestrichelt, wo dein Wert in 30 Minuten etwa sein wird. Löst keine Alarme aus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dashed line in the chart shows roughly where your value will be in 30 minutes. Does not trigger alarms."
           }
         }
       }
@@ -6375,12 +6354,22 @@
         }
       }
     },
-    "Zeigt „< 50“ oder „> 400“, wenn die Pumpe keinen genauen Wert mehr hat, und löst „Dringend niedrig“ oder „Hoch“ aus." : {
+    "Zeigt „< 50“ oder „> 400“, wenn die Pumpe keinen genauen Wert mehr anzeigt. Dann kommt auch der Alarm „Dringend niedrig“ oder „Hoch“." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows “< 50” or “> 400” when the pump no longer has an exact value, and triggers “Urgent low” or “High”."
+            "value" : "Shows “< 50” or “> 400” when the pump no longer shows an exact value. The “Urgent low” or “High” alarm then comes too."
+          }
+        }
+      }
+    },
+    "Zeigt, wann die Batterie der Pumpe etwa schwach wird." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows roughly when the pump battery will get low."
           }
         }
       }
@@ -6401,6 +6390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time in range"
+          }
+        }
+      }
+    },
+    "Zeit im Zielbereich, Mittelwert, Insulin und dein typischer Tag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time in range, mean, insulin and your typical day."
           }
         }
       }
@@ -6487,12 +6486,13 @@
         }
       }
     },
-    "Zielbereich, Mittelwert, Insulin und typischer Tag." : {
+    "ziemlich sicher" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time in range, mean, insulin and typical day."
+            "value" : "fairly certain"
           }
         }
       }

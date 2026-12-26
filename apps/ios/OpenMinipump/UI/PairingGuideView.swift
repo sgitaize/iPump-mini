@@ -33,7 +33,7 @@ struct PairingGuideView: View {
                 }
 
                 Section {
-                    Text("Die App liest nur. Sie kann keinen Bolus abgeben, keine Einstellungen ändern und keine Alarme quittieren.")
+                    Text("Die App liest nur. Sie kann keinen Bolus abgeben, keine Einstellungen ändern und keine Alarme bestätigen.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

@@ -76,7 +76,7 @@ object PumpAlarms {
         0x0336 to i("SmartGuard: maximale Abgabe", PumpAlarmCategory.SMART_GUARD),
         0x033A to i("SmartGuard aus", PumpAlarmCategory.SMART_GUARD),
         0x033B to i("Sehr niedriger SG-Wert", PumpAlarmCategory.GLUCOSE, true),
-        0x033F to i("SmartGuard: Kalibrierung nicht rechtzeitig", PumpAlarmCategory.SMART_GUARD),
+        0x033F to i("SmartGuard: nicht rechtzeitig kalibriert", PumpAlarmCategory.SMART_GUARD),
         0x0341 to i("SmartGuard: Bolus empfohlen", PumpAlarmCategory.SMART_GUARD),
         0x0344 to i("Seit 3 Stunden hoch", PumpAlarmCategory.GLUCOSE),
         0x0345 to i("Kalibrierung empfohlen", PumpAlarmCategory.CALIBRATION),
