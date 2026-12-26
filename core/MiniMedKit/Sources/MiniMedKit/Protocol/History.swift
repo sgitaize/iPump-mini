@@ -19,7 +19,9 @@ public enum HistoryEvent: Equatable, Sendable {
     case meal(grams: Double)
     case bgReading(mgdl: Double)
     case calibration(mgdl: Double, accepted: Bool)
-    case basalRateChanged(oldUnitsPerHour: Double, newUnitsPerHour: Double)
+    /// `byAlgorithm`: SmartGuard took over the basal delivery; it then arrives as `autoBasal`
+    /// micro boluses and the rate of this record is not delivered on top.
+    case basalRateChanged(oldUnitsPerHour: Double, newUnitsPerHour: Double, byAlgorithm: Bool = false)
     case deliveryStopped(reason: UInt8)
     case deliveryRestarted(reason: UInt8)
     /// Sensor value from the pump history; nil for special states (warm-up, out of range…).
@@ -37,6 +39,10 @@ public struct HistoryRecord: Equatable, Sendable {
     /// Seconds since the latest reference time event.
     public let relativeOffset: UInt16
     public let event: HistoryEvent
+    /// Sensor values only: minutes from the reference time to the measurement. The pump writes
+    /// values it received late (transmitter out of range) behind a newer reference time, so this
+    /// can be negative while `relativeOffset` only says when the record was written.
+    public let sampleOffsetMinutes: Int16?
 
     /// Parses a decrypted history record (after the E2E-CRC check).
     public init(_ data: [UInt8]) throws {
@@ -45,6 +51,7 @@ public struct HistoryRecord: Equatable, Sendable {
         sequence = try r.u32()
         relativeOffset = try r.u16()
         event = try Self.parseEvent(type: eventType, &r)
+        sampleOffsetMinutes = eventType == 0xF00C ? Int16(bitPattern: UInt16(data[8]) | UInt16(data[9]) << 8) : nil
     }
 
     /// kg/L as used by the pump for BG values → mg/dL.
@@ -102,9 +109,9 @@ public struct HistoryRecord: Equatable, Sendable {
             let flags = try r.u8()
             let old = try r.float32()
             let new = try r.float32()
-            if flags & 0x01 != 0 { _ = try r.u8() }
+            let context: UInt8? = flags & 0x01 != 0 ? try r.u8() : nil
             try r.expectEnd()
-            return .basalRateChanged(oldUnitsPerHour: old, newUnitsPerHour: new)
+            return .basalRateChanged(oldUnitsPerHour: old, newUnitsPerHour: new, byAlgorithm: context == 0x55)
         case 0xF00A:
             let reason = try r.u8()
             try r.expectEnd()
@@ -114,7 +121,7 @@ public struct HistoryRecord: Equatable, Sendable {
             try r.expectEnd()
             return .deliveryRestarted(reason: reason)
         case 0xF00C: // SG measurement: time offset, SG, ISIG, V counter
-            _ = try r.u16()
+            _ = try r.u16() // see sampleOffsetMinutes
             let sg = try r.u16()
             _ = try r.u16()
             _ = try r.u16()
@@ -162,11 +169,26 @@ public enum HistoryTimeline {
                 }
                 continue
             }
-            guard let ref, record.sequence > ref.sequence else { continue }
+            guard let ref, record.sequence > ref.sequence, let seconds = secondsAfterReference(record) else { continue }
             out.append(TimedHistoryEvent(sequence: record.sequence,
-                                         date: ref.date.addingTimeInterval(Double(record.relativeOffset)),
+                                         date: ref.date.addingTimeInterval(seconds),
                                          event: record.event))
         }
         return (out, ref)
+    }
+
+    /// Older late values than this are not trusted.
+    static let maxLateMinutes = 24 * 60
+
+    /// Seconds from the reference time to the event. For sensor values that were delivered late
+    /// this is the time of the measurement, not of the record. nil: implausible, drop the record.
+    static func secondsAfterReference(_ record: HistoryRecord) -> Double? {
+        let written = Double(record.relativeOffset)
+        guard let minutes = record.sampleOffsetMinutes else { return written }
+        guard Int(minutes) >= -maxLateMinutes else { return nil }
+        let measured = Double(minutes) * 60
+        // Values that came in on time keep the exact seconds; the offset only has whole minutes.
+        // A measurement after its own record is impossible.
+        return measured > written - 90 ? written : measured
     }
 }

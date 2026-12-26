@@ -37,7 +37,7 @@ final class HistoryTests: XCTestCase {
 
         // Basal rate changed with context byte
         XCTAssertEqual(try HistoryRecord(record(0x0099, 108, 180, "01" + "00000000" + "050000fe" + "55")).event,
-                       .basalRateChanged(oldUnitsPerHour: 0, newUnitsPerHour: 0.05))
+                       .basalRateChanged(oldUnitsPerHour: 0, newUnitsPerHour: 0.05, byAlgorithm: true))
 
         XCTAssertEqual(try HistoryRecord(record(0x1234, 109, 0, "aabb")).event, .other(type: 0x1234))
         XCTAssertThrowsError(try HistoryRecord(record(0xF005, 110, 0, "2d0000")))
@@ -63,6 +63,30 @@ final class HistoryTests: XCTestCase {
         let more = try [HistoryRecord(record(0xF005, 104, 600, "1400"))]
         let (next, _) = HistoryTimeline.resolve(more, reference: ref, timeZone: utc)
         XCTAssertEqual(f.string(from: next[0].date), "2026-10-15T10:10:00Z")
+    }
+
+    /// Values received late carry the time of the measurement (minutes, may be negative); they
+    /// used to be dated to the moment of delivery and then dropped as duplicates.
+    func testLateSensorValuesKeepTheirMeasurementTime() throws {
+        let utc = TimeZone(identifier: "UTC")!
+        func sg(_ seq: UInt32, written: UInt16, minutes: Int16) throws -> HistoryRecord {
+            let o = UInt16(bitPattern: minutes)
+            return try HistoryRecord(record(0xF00C, seq, written, String(format: "%02x%02x", o & 0xFF, o >> 8) + "8e00" + "00000000"))
+        }
+        let records = try [
+            HistoryRecord(record(0xF00E, 100, 0, "3cea070a0f081e00")),   // 08:30:00
+            sg(101, written: 200, minutes: -43),                          // measured 07:47
+            sg(102, written: 200, minutes: -38),
+            sg(103, written: 200, minutes: 3),                            // on time: exact seconds
+            sg(104, written: 1500, minutes: 5),                           // late, after the reference
+            sg(105, written: 60, minutes: 30),                            // after its own record: not possible
+            sg(106, written: 60, minutes: -1500),                         // more than a day late: dropped
+        ]
+        let (events, _) = HistoryTimeline.resolve(records, reference: nil, timeZone: utc)
+        let f = ISO8601DateFormatter()
+        XCTAssertEqual(events.map { f.string(from: $0.date) },
+                       ["2026-10-15T07:47:00Z", "2026-10-15T07:52:00Z", "2026-10-15T08:33:20Z",
+                        "2026-10-15T08:35:00Z", "2026-10-15T08:31:00Z"])
     }
 }
 

@@ -52,6 +52,12 @@ data class HistoryRecord(
     /** Seconds since the latest reference time event. */
     val relativeOffset: Int,
     val event: HistoryEvent,
+    /**
+     * Sensor values only: minutes from the reference time to the measurement. The pump writes
+     * values it received late (transmitter out of range) behind a newer reference time, so this
+     * can be negative while [relativeOffset] only says when the record was written.
+     */
+    val sampleOffsetMinutes: Int? = null,
 ) {
     companion object {
         /** Parses a decrypted history record (after the E2E-CRC check). */
@@ -60,7 +66,9 @@ data class HistoryRecord(
             val type = r.u16()
             val seq = r.u32()
             val offset = r.u16()
-            return HistoryRecord(type, seq, offset, parseEvent(type, r))
+            val event = parseEvent(type, r)
+            val sample = if (type == 0xF00C) ((data[8].toInt() and 0xFF) or (data[9].toInt() shl 8)).toShort().toInt() else null
+            return HistoryRecord(type, seq, offset, event, sample)
         }
 
         /** kg/L as used by the pump for BG values → mg/dL. */
@@ -125,7 +133,7 @@ data class HistoryRecord(
             0xF00A -> HistoryEvent.DeliveryStopped(r.u8()).also { r.expectEnd() }
             0xF00B -> HistoryEvent.DeliveryRestarted(r.u8()).also { r.expectEnd() }
             0xF00C -> { // SG measurement: time offset, SG, ISIG, V counter
-                r.u16()
+                r.u16() // see sampleOffsetMinutes
                 val sg = r.u16()
                 r.u16()
                 r.u16()
@@ -173,8 +181,26 @@ object HistoryTimeline {
             }
             val current = ref ?: continue
             if (record.sequence <= current.sequence) continue
-            out.add(TimedHistoryEvent(record.sequence, current.date.plusSeconds(record.relativeOffset.toLong()), event))
+            val seconds = secondsAfterReference(record) ?: continue
+            out.add(TimedHistoryEvent(record.sequence, current.date.plusSeconds(seconds), event))
         }
         return out to ref
+    }
+
+    /** Older late values than this are not trusted. */
+    private const val MAX_LATE_MINUTES = 24 * 60
+
+    /**
+     * Seconds from the reference time to the event. For sensor values that were delivered late
+     * this is the time of the measurement, not of the record. null: implausible, drop the record.
+     */
+    internal fun secondsAfterReference(record: HistoryRecord): Long? {
+        val written = record.relativeOffset.toLong()
+        val minutes = record.sampleOffsetMinutes ?: return written
+        if (minutes < -MAX_LATE_MINUTES) return null
+        val measured = minutes * 60L
+        // Values that came in on time keep the exact seconds; the offset only has whole minutes.
+        // A measurement after its own record is impossible.
+        return if (measured > written - 90) written else measured
     }
 }

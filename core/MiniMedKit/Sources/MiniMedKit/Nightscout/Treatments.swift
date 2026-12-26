@@ -18,7 +18,8 @@ public struct Treatment: Codable, Equatable, Sendable, Identifiable {
     public let id: UInt32
     public let date: Date
     public let kind: Kind
-    /// Units (bolus, auto basal), grams (carbs), mg/dL (BG, calibration), U/h (basal).
+    /// Units (bolus, auto basal), grams (carbs), mg/dL (BG, calibration), U/h (basal; 0 while
+    /// SmartGuard delivers the basal insulin as micro boluses).
     public let value: Double?
 
     /// Creates a treatment; `id` is the history sequence number (stable across re-reads).
@@ -62,8 +63,8 @@ public struct Treatment: Codable, Equatable, Sendable, Identifiable {
         case .calibration(let mgdl, let accepted):
             guard accepted else { return nil }
             self.init(id: e.sequence, date: e.date, kind: .calibration, value: mgdl)
-        case .basalRateChanged(_, let new):
-            self.init(id: e.sequence, date: e.date, kind: .basalChange, value: new)
+        case .basalRateChanged(_, let new, let byAlgorithm):
+            self.init(id: e.sequence, date: e.date, kind: .basalChange, value: byAlgorithm ? 0 : new)
         case .deliveryStopped:
             self.init(id: e.sequence, date: e.date, kind: .suspend, value: nil)
         case .deliveryRestarted:

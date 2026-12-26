@@ -658,16 +658,20 @@ final class PumpLink: NSObject, ObservableObject {
     }
 
     /// Bump to re-read the pump history once (e.g. after improving the classification).
-    private static let historyVersion = 2
+    private static let historyVersion = 3
 
     func migrateHistoryIfNeeded() {
-        guard UserDefaults.standard.integer(forKey: "historyVersion") < Self.historyVersion else { return }
+        let version = UserDefaults.standard.integer(forKey: "historyVersion")
+        guard version < Self.historyVersion else { return }
         UserDefaults.standard.set(Self.historyVersion, forKey: "historyVersion")
         historyLastSeq = nil
         historyReference = nil
-        store.resetTreatments()
-        UserDefaults.standard.set(0, forKey: "nsLastTreatment")
-        log.add("History wird neu eingelesen (Bolus-Einstufung verbessert)")
+        if version < 2 {   // 2: bolus classification, stored treatments are wrong
+            store.resetTreatments()
+            UserDefaults.standard.set(0, forKey: "nsLastTreatment")
+        }
+        // 3: late sensor values now get their own time; everything known stays (deduplicated).
+        log.add("History wird neu eingelesen (nachgelieferte Sensorwerte)")
     }
 
     /// After "last record" told us the newest sequence number: queue the missing ranges.

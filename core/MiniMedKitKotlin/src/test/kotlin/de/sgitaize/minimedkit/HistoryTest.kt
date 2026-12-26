@@ -68,6 +68,27 @@ class HistoryTest {
         val (next, _) = HistoryTimeline.resolve(listOf(HistoryRecord.parse(record(0xF005, 104, 600, "1400"))), ref, ZoneOffset.UTC)
         assertEquals(Instant.parse("2026-10-15T10:10:00Z"), next[0].date)
     }
+
+    /** Values received late carry the time of the measurement (minutes, may be negative). */
+    @Test
+    fun lateSensorValuesKeepTheirMeasurementTime() {
+        fun sg(seq: Long, written: Int, minutes: Int) = HistoryRecord.parse(
+            record(0xF00C, seq, written, "%02x%02x".format(minutes and 0xFF, (minutes shr 8) and 0xFF) + "8e00" + "00000000"),
+        )
+        val records = listOf(
+            HistoryRecord.parse(record(0xF00E, 100, 0, "3cea070a0f081e00")), // 08:30:00
+            sg(101, 200, -43), sg(102, 200, -38),
+            sg(103, 200, 3),    // on time: exact seconds
+            sg(104, 1500, 5),   // late, after the reference
+            sg(105, 60, 30),    // after its own record: not possible
+            sg(106, 60, -1500), // more than a day late: dropped
+        )
+        val (events, _) = HistoryTimeline.resolve(records, null, ZoneOffset.UTC)
+        assertEquals(
+            listOf("07:47:00", "07:52:00", "08:33:20", "08:35:00", "08:31:00").map { Instant.parse("2026-10-15T${it}Z") },
+            events.map { it.date },
+        )
+    }
 }
 
 class TreatmentTest {
