@@ -46,10 +46,14 @@ public enum PumpAlarms {
         table[type] ?? PumpAlarmInfo(title: String(format: "Pumpenmeldung 0x%04X", type), category: .other, urgent: false)
     }
 
+    public static func isKnown(_ type: UInt16) -> Bool { table[type] != nil }
+
     private static let table: [UInt16: PumpAlarmInfo] = [
         0x0007: .init(title: "Keine Insulinabgabe", category: .delivery, urgent: true),
         0x0008: .init(title: "Pumpenfehler", category: .delivery, urgent: true),
+        0x002B: .init(title: "Pumpenfehler: Abgabe gestoppt, Neustart nötig", category: .delivery, urgent: true),
         0x0033: .init(title: "Bolus gestoppt", category: .delivery, urgent: true),
+        0x003A: .init(title: "Batterie defekt: neue einsetzen", category: .supplies, urgent: true),
         0x0047: .init(title: "Maximale Füllmenge erreicht", category: .delivery, urgent: false),
         0x0048: .init(title: "Maximale Füllmenge erreicht", category: .delivery, urgent: false),
         0x0054: .init(title: "Batterie einsetzen", category: .supplies, urgent: true),

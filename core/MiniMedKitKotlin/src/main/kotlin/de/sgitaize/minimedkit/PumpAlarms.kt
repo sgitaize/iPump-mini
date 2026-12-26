@@ -30,7 +30,9 @@ object PumpAlarms {
     private val table: Map<Int, PumpAlarmInfo> = mapOf(
         0x0007 to i("Keine Insulinabgabe", PumpAlarmCategory.DELIVERY, true),
         0x0008 to i("Pumpenfehler", PumpAlarmCategory.DELIVERY, true),
+        0x002B to i("Pumpenfehler: Abgabe gestoppt, Neustart nötig", PumpAlarmCategory.DELIVERY, true),
         0x0033 to i("Bolus gestoppt", PumpAlarmCategory.DELIVERY, true),
+        0x003A to i("Batterie defekt: neue einsetzen", PumpAlarmCategory.SUPPLIES, true),
         0x0047 to i("Maximale Füllmenge erreicht", PumpAlarmCategory.DELIVERY),
         0x0048 to i("Maximale Füllmenge erreicht", PumpAlarmCategory.DELIVERY),
         0x0054 to i("Batterie einsetzen", PumpAlarmCategory.SUPPLIES, true),

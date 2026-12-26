@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Supply forecast (beta): learns a consumption profile from the stored reservoir and pump
-// battery history and simulates when the supply runs out. Pure logic without UI; uses only
-// values the app already reads (no additional pump requests).
+// Reservoir forecast (beta): learns a consumption profile from the stored reservoir history and
+// simulates when it runs out. Pure logic without UI; uses only values the app already reads
+// (no additional pump requests). The battery has its own model: `BatteryModel` in MiniMedKit.
 import Foundation
 
 /// One stored measurement point of the supply history.
@@ -11,19 +11,6 @@ struct SupplySample: Codable, Equatable {
     var reservoir: Double?
     /// Pump battery in percent.
     var battery: Double?
-
-    func value(for kind: SupplyKind) -> Double? { kind == .reservoir ? reservoir : battery }
-}
-
-enum SupplyKind {
-    case reservoir, battery
-
-    /// Level at which a warning is useful (20 U, 10 %).
-    var alarmThreshold: Double { self == .reservoir ? 20 : 10 }
-    /// A rise above this is a reservoir change or battery swap; smaller rises are noise.
-    var changeTolerance: Double { self == .reservoir ? 0.5 : 3 }
-    /// Smallest step the value can show (battery: whole percent).
-    var resolution: Double { self == .reservoir ? 0.1 : 1 }
 }
 
 /// Size limits and sampling interval of the persisted history.
@@ -77,6 +64,13 @@ enum SupplyOutcome: Equatable {
 }
 
 struct SupplyForecaster {
+    /// Level at which a warning is useful, in units.
+    static let alarmThreshold = 20.0
+    /// A rise above this is a reservoir change; smaller rises are noise.
+    static let changeTolerance = 0.5
+    /// Smallest step the value can show.
+    static let resolution = 0.1
+
     var calendar: Calendar = .current
     /// Days until a day's weight is halved.
     var halfLifeDays = 2.0
@@ -88,7 +82,7 @@ struct SupplyForecaster {
     var maxStaleness: TimeInterval = 12 * 3600
 
     struct Profile {
-        /// Units (or percent) per hour for each hour of the day.
+        /// Units per hour for each hour of the day.
         var weekday: [Double]
         var weekend: [Double]
         var separated: Bool
@@ -104,8 +98,8 @@ struct SupplyForecaster {
 
     // MARK: Profile
 
-    func profile(kind: SupplyKind, samples: [SupplySample], now: Date) -> Profile? {
-        let pts = samples.compactMap { s in s.value(for: kind).map { (s.date, $0) } }.sorted { $0.0 < $1.0 }
+    func profile(samples: [SupplySample], now: Date) -> Profile? {
+        let pts = samples.compactMap { s in s.reservoir.map { (s.date, $0) } }.sorted { $0.0 < $1.0 }
         guard pts.count >= 2 else { return nil }
 
         var buckets: [Key: Bucket] = [:]
@@ -118,7 +112,7 @@ struct SupplyForecaster {
             let dt = b.0.timeIntervalSince(a.0)
             guard dt > 0 else { continue }
             guard dt <= maxGap else { ref = b.1; continue }            // gap: nothing to evaluate
-            if b.1 > ref + kind.changeTolerance { ref = b.1; continue } // reservoir change / battery swap
+            if b.1 > ref + Self.changeTolerance { ref = b.1; continue } // reservoir change
             let rate = max(0, ref - b.1) / dt                          // never negative
             ref = min(ref, b.1)
             covered += dt
@@ -140,9 +134,9 @@ struct SupplyForecaster {
 
         // Winsorise per hour slot: spikes (glitches, one-off events) are capped.
         var capped: [Key: Double] = [:]   // consumption rate (per hour) after capping
-        // Floor of the cap: coarse values (whole percent) would otherwise clip every step to 0.
+        // Floor of the cap: coarse values would otherwise clip every step to 0.
         let medianRate = Self.median(buckets.values.map { $0.consumed / $0.covered * 3600 }.sorted())
-        let capFloor = max(2 * medianRate, 2 * kind.resolution)
+        let capFloor = max(2 * medianRate, 2 * Self.resolution)
         for hour in 0..<24 {
             let slot = buckets.filter { $0.key.hour == hour }
             guard !slot.isEmpty else { continue }
@@ -228,11 +222,11 @@ struct SupplyForecaster {
 
     // MARK: Forecast
 
-    func forecast(kind: SupplyKind, samples: [SupplySample], now: Date) -> SupplyOutcome {
-        guard let last = samples.last(where: { $0.value(for: kind) != nil && $0.date <= now.addingTimeInterval(300) }),
-              let level = last.value(for: kind),
+    func forecast(samples: [SupplySample], now: Date) -> SupplyOutcome {
+        guard let last = samples.last(where: { $0.reservoir != nil && $0.date <= now.addingTimeInterval(300) }),
+              let level = last.reservoir,
               now.timeIntervalSince(last.date) <= maxStaleness else { return .noData }
-        guard let prof = profile(kind: kind, samples: samples, now: now) else {
+        guard let prof = profile(samples: samples, now: now) else {
             return .learning(days: 0, needed: minDays)
         }
         guard prof.daysCovered >= minDays else { return .learning(days: prof.daysCovered, needed: minDays) }
@@ -254,7 +248,7 @@ struct SupplyForecaster {
         }
         let confidence = min(1, prof.daysCovered / 7) * max(0, 1 - min(1, 2 * prof.cv))
         return .ready(SupplyPrediction(current: level, basis: last.date, empty: estimate(0),
-                                       alarm: estimate(kind.alarmThreshold),
+                                       alarm: estimate(Self.alarmThreshold),
                                        confidence: confidence, daysOfData: prof.daysCovered))
     }
 

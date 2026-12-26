@@ -28,7 +28,11 @@ public enum HistoryEvent: Equatable, Sendable {
     case sensorGlucose(mgdl: Int?)
     /// Pump alert/alarm (Annunciation Consolidated). Status: 0x33 pending, 0x3C snoozed,
     /// 0x55 confirmed. Type without the 0xF000 marker.
-    case annunciation(id: UInt16, type: UInt16, status: UInt8)
+    /// `silenced`: the pump raised it quietly (its own alert settings). `aux`: details that
+    /// depend on the type, see `PumpAlarmDetail`.
+    case annunciation(id: UInt16, type: UInt16, status: UInt8, silenced: Bool = false, aux: [UInt8] = [])
+    /// SmartGuard started (0) or ended (1 user, 2 alarm, 3 safe basal timeout, 4 high SG).
+    case smartGuardTransition(state: UInt8)
     case other(type: UInt16)
 }
 
@@ -129,12 +133,21 @@ public struct HistoryRecord: Equatable, Sendable {
             // Values from 0x0300 on encode sensor states, not glucose.
             return .sensorGlucose(mgdl: sg < 0x0300 && sg >= 40 && sg <= 400 ? Int(sg) : nil)
         case 0xF010: // Annunciation Consolidated: flags, id, type (0xF…), status, timestamp, aux…
-            _ = try r.u8()
+            let flags = try r.u8()
             let id = try r.u16()
             let annType = try r.u16()
             let status = try r.u8()
-            // The auxiliary data that follows depends on the type; it is not needed here.
-            return .annunciation(id: id, type: annType & 0x0FFF, status: status)
+            // Flag bits 0–5: AuxInfo 1–6 present (2 bytes each). The first two are the pump's
+            // own timestamp, the others depend on the type. Shorter records stay readable.
+            let fields = (0..<6).last { flags & (1 << $0) != 0 }.map { $0 + 1 } ?? 0
+            var aux: [UInt8] = []
+            if fields > 2, r.remaining > 4 {
+                _ = try r.u32()
+                while aux.count < 2 * (fields - 2), r.remaining > 0 { aux.append(try r.u8()) }
+            }
+            return .annunciation(id: id, type: annType & 0x0FFF, status: status, silenced: flags & 0x40 != 0, aux: aux)
+        case 0xF002: // CL1 transition
+            return .smartGuardTransition(state: try r.u8())
         default:
             return .other(type: type)
         }

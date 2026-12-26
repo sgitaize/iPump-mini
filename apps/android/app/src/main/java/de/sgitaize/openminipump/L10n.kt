@@ -45,6 +45,8 @@ object L10n {
         "Keine Kalibrierung erfolgt" to "Calibration not done",
         "Bolus nicht abgegeben (Eingabe abgelaufen)" to "Bolus not delivered (entry timed out)",
         "Reservoir leer" to "Reservoir empty",
+        "Pumpenfehler: Abgabe gestoppt, Neustart nötig" to "Pump error: delivery stopped, restart needed",
+        "Batterie defekt: neue einsetzen" to "Battery failed: insert a new one",
         "Mögliche Signalstörung" to "Possible signal interference",
         "Sensor abgelaufen" to "Sensor expired",
         "Verbindung Transmitter und Sensor prüfen" to "Check transmitter and sensor connection",

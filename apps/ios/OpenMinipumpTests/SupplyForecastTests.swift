@@ -29,15 +29,14 @@ enum SupplyScenario {
     static let monday = Date(timeIntervalSince1970: 1_759_708_800)
 
     struct Setup {
-        var kind: SupplyKind = .reservoir
-        /// Consumption per hour (units or percent) at a point in time; the truth.
+        /// Consumption per hour in units at a point in time; the truth.
         var rate: (Date) -> Double
         /// Consumption after "now" (default: same function).
         var futureRate: ((Date) -> Double)?
         var now = SupplyScenario.monday.addingTimeInterval((8 * 24 + 9.5) * 3600)   // Tuesday 09:30, 8.4 days in
         var historyDays = 8.0
         var levelNow = 100.0
-        /// Reservoir changes / battery swaps, in days before `now`. The level before was `levelBeforeChange`.
+        /// Reservoir changes, in days before `now`. The level before was `levelBeforeChange`.
         var changes: [Double] = []
         var levelBeforeChange = 10.0
         var noise = 0.0
@@ -45,7 +44,6 @@ enum SupplyScenario {
         var glitches: [(daysAgo: Double, drop: Double)] = []
         /// Missing periods (days ago start, hours long).
         var gaps: [(daysAgo: Double, hours: Double)] = []
-        var quantize = false
         var seed: UInt64 = 1
     }
 
@@ -62,12 +60,10 @@ enum SupplyScenario {
             var value = level
             for g in s.glitches where abs(g.daysAgo - age) < step / 86400 / 2 { value -= g.drop }
             value += s.noise * (rng.unit() * 2 - 1)
-            if s.quantize { value = value.rounded() }
             let inGap = s.gaps.contains { age >= $0.daysAgo && age <= $0.daysAgo + $0.hours / 24 }
             if !inGap {
                 out.append(SupplySample(date: date,
-                                        reservoir: s.kind == .reservoir ? max(0, value) : nil,
-                                        battery: s.kind == .battery ? max(0, value) : nil))
+                                        reservoir: max(0, value), battery: nil))
             }
             // Consumption in the interval before `date` (backwards: the level was higher).
             level += s.rate(date.addingTimeInterval(-step / 2)) * step / 3600
@@ -97,7 +93,7 @@ enum SupplyScenario {
 
     /// Relative error of the predicted time against the true one, in relation to the remaining time.
     static func error(_ s: Setup, threshold: Double = 0, forecaster f: SupplyForecaster = forecaster(), label: String = #function) -> (error: Double, prediction: SupplyPrediction?) {
-        let outcome = f.forecast(kind: s.kind, samples: samples(s), now: s.now)
+        let outcome = f.forecast(samples: samples(s), now: s.now)
         guard case let .ready(p) = outcome else { print("[forecast] not ready: \(outcome)"); return (.infinity, nil) }
         let est = threshold == 0 ? p.empty : p.alarm
         guard let est else { return (.infinity, p) }
@@ -143,7 +139,7 @@ final class SupplyForecastTests: XCTestCase {
         XCTAssertLessThan(split.error, 0.08, "weekday/weekend separated")
         // Control: without separation (too little weekend data) it would be clearly off; the
         // forecaster uses the weekend profile as soon as 2 weekend days are known.
-        XCTAssertTrue(S.forecaster().profile(kind: .reservoir, samples: S.samples(s), now: s.now)!.separated)
+        XCTAssertTrue(S.forecaster().profile(samples: S.samples(s), now: s.now)!.separated)
     }
 
     func testReservoirChangeInTheMiddleIsNotCountedAsConsumption() {
@@ -187,28 +183,14 @@ final class SupplyForecastTests: XCTestCase {
         var s = S.Setup(rate: { _ in 1.5 })
         s.historyDays = 1.4
         let f = S.forecaster()
-        guard case let .learning(days, needed) = f.forecast(kind: .reservoir, samples: S.samples(s), now: s.now) else {
+        guard case let .learning(days, needed) = f.forecast(samples: S.samples(s), now: s.now) else {
             return XCTFail("expected 'learning'")
         }
         XCTAssertEqual(days, 1.4, accuracy: 0.1)
         XCTAssertEqual(needed, 2)
         s.historyDays = 2.2
-        guard case .ready = f.forecast(kind: .reservoir, samples: S.samples(s), now: s.now) else {
+        guard case .ready = f.forecast(samples: S.samples(s), now: s.now) else {
             return XCTFail("2.2 days are enough")
-        }
-    }
-
-    func testBatteryCurve() {
-        // About 5 % a day with a slightly higher load in the daytime; a battery swap 3.5 days ago.
-        var s = S.Setup(rate: { d in (0..<6).contains(S.hour(d)) ? 0.12 : 0.24 })
-        s.kind = .battery
-        s.levelNow = 52
-        s.changes = [3.5]
-        s.levelBeforeChange = 6
-        s.quantize = true
-        for threshold in [0.0, 10] {
-            let r = S.error(s, threshold: threshold)
-            XCTAssertLessThan(r.error, 0.10, "battery, threshold \(threshold)")
         }
     }
 
@@ -216,7 +198,7 @@ final class SupplyForecastTests: XCTestCase {
 
     func testNoNegativeConsumptionAndNoForecastWithoutConsumption() {
         let s = S.Setup(rate: { _ in 0 })
-        guard case let .ready(p) = S.forecaster().forecast(kind: .reservoir, samples: S.samples(s), now: s.now) else {
+        guard case let .ready(p) = S.forecaster().forecast(samples: S.samples(s), now: s.now) else {
             return XCTFail("expected a result")
         }
         XCTAssertNil(p.empty)
@@ -226,7 +208,7 @@ final class SupplyForecastTests: XCTestCase {
     func testAlreadyBelowAlarmThresholdReportsNow() {
         var s = S.Setup(rate: { _ in 1.5 })
         s.levelNow = 12
-        guard case let .ready(p) = S.forecaster().forecast(kind: .reservoir, samples: S.samples(s), now: s.now) else {
+        guard case let .ready(p) = S.forecaster().forecast(samples: S.samples(s), now: s.now) else {
             return XCTFail("expected a result")
         }
         XCTAssertEqual(p.alarm!.date, p.basis)
@@ -251,9 +233,8 @@ final class SupplyForecastTests: XCTestCase {
     func testStaleLastSampleGivesNoData() {
         let s = S.Setup(rate: { _ in 1.5 })
         let samples = S.samples(s)
-        XCTAssertEqual(S.forecaster().forecast(kind: .reservoir, samples: samples, now: s.now.addingTimeInterval(20 * 3600)), .noData)
-        XCTAssertEqual(S.forecaster().forecast(kind: .battery, samples: samples, now: s.now), .noData)
-        XCTAssertEqual(S.forecaster().forecast(kind: .reservoir, samples: [], now: s.now), .noData)
+        XCTAssertEqual(S.forecaster().forecast(samples: samples, now: s.now.addingTimeInterval(20 * 3600)), .noData)
+        XCTAssertEqual(S.forecaster().forecast(samples: [], now: s.now), .noData)
     }
 
     // MARK: Random profiles with a fixed seed
@@ -322,6 +303,6 @@ final class SupplyForecastTests: XCTestCase {
         XCTAssertEqual(SupplyFormat.margin(40 * 60), "40 min")
         XCTAssertEqual(SupplyFormat.margin(3 * 86400), "3 T")
         XCTAssertEqual(SupplyFormat.learning(days: 1.3, needed: 2), "lernt noch (1,3 von 2 Tagen)")
-        XCTAssertEqual(SupplyFormat.line(.noData, kind: .reservoir), "Noch keine Werte")
+        XCTAssertEqual(SupplyFormat.line(.noData), "Noch keine Werte")
     }
 }
