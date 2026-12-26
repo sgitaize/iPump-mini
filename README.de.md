@@ -55,6 +55,8 @@ Die Pumpe ist der Bluetooth-Central, das iPhone der Peripheral. Nach der Kopplun
 
 Das Protokollwissen stammt von **[OpenMinimed](https://github.com/OpenMinimed)** (GPL-3.0). Die SAKE-Implementierung in `core/MiniMedKit` ist ein Swift-Port von PythonSake/JavaSake und wird gegen einen echten 780G-Mitschnitt getestet. Die SAKE-Schlüsseldatenbank ist **nicht** im Repository und nicht in der App; die App lädt sie auf Wunsch aus der öffentlichen OpenMinimed-Dokumentation.
 
+Der Essen-Hinweis und die 30-Minuten-Prognose nutzen die Netze aus [OpenMinimed/PebbleOS](https://github.com/OpenMinimed/PebbleOS) von Pal Marci und Morten Fyhn Amundsen (Apache-2.0, siehe [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)), nach Swift übertragen und angepasst. Die betroffenen Dateien nennen das im Kopf.
+
 | Baustein | Ort | Aufgabe |
 |---|---|---|
 | Protokoll-Bibliothek (Swift) | `core/MiniMedKit/` | SAKE-Sitzung, Parser, Allowlist (nur lesend), Nightscout-Format, Tests gegen echten Mitschnitt |

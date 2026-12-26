@@ -55,6 +55,8 @@ The pump is the Bluetooth central, the iPhone the peripheral. After pairing, the
 
 The protocol knowledge comes from **[OpenMinimed](https://github.com/OpenMinimed)** (GPL-3.0). The SAKE implementation in `core/MiniMedKit` is a Swift port of their PythonSake/JavaSake and is tested against a real 780G capture. The SAKE key database is **not** part of this repository or the app; the app loads it from the public OpenMinimed documentation on request.
 
+The missed-meal hint and the 30-minute forecast use the networks from [OpenMinimed/PebbleOS](https://github.com/OpenMinimed/PebbleOS) by Pal Marci and Morten Fyhn Amundsen (Apache-2.0, see [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)), converted to Swift and adapted. The affected files say so in their header.
+
 | Part | Where | What it does |
 |---|---|---|
 | Protocol library (Swift) | `core/MiniMedKit/` | SAKE session, parsers, read-only allowlist, Nightscout format, tests against a real capture |

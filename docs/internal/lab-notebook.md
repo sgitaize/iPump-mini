@@ -152,3 +152,10 @@ Folge: Unsere Allowlist ist eine echte Teilmenge dessen, was die offizielle App 
 - **Fix:**
   - Beim Ende des SAKE-Abos oder bei einer Trennung wird die gespeicherte Sitzung verworfen.
   - Als Absicherung (falls die Trennung unbemerkt im suspendierten Zustand passiert ist): Nach 3 unbeantworteten Control-Point-Anfragen in Folge wird die Sitzung ebenfalls verworfen. Die App registriert dann ihre GATT-Dienste neu, wie bei einem frischen Start, und die Pumpe startet einen neuen Handshake. Das passiert höchstens alle 10 Minuten.
+
+## 2026-12-26 – Einblicke und genauere Meldungen (kein Test an der Pumpe)
+
+- Quelle: OpenMinimed/PebbleOS (Netze, Meldungs-Unterarten, Status außerhalb des Messbereichs) und unsere eigenen Mitschnitte.
+- **Netze gegen die C-Referenz:** `meal_testvec` 324 Vektoren, größte Abweichung 1,9e-6; `cheap_testvec` 2000 Vektoren, größte Abweichung 3e-5.
+- **Nicht belegt:** Bedeutung einzelner Unterarten der Meldungen. Unbekannte zeigt die App als „Unterart n (Bedeutung noch nicht bekannt)“, damit wir sie sammeln können.
+- **Testlauf hängt mit „test runner hung before establishing connection“:** passiert, wenn die App noch läuft, weil sie vorher per `simctl launch` gestartet wurde. Vor `xcodebuild test` also `simctl terminate` aufrufen.
