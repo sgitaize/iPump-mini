@@ -8,6 +8,10 @@ enum Feature: String, CaseIterable, Identifiable {
     case outOfRange
     case batteryEstimate
     case statistics
+    case report
+    /// Notification once a week, see `WeekReminder`.
+    case weekReview
+    case watch
     case pumpMessages
     case mealHint
     /// Research, see `GlucoseForecast`: never feeds an alarm.
@@ -17,7 +21,7 @@ enum Feature: String, CaseIterable, Identifiable {
     var key: String { "feature.\(rawValue)" }
 
     /// Notifications and research are off until the user turns them on.
-    var isOnByDefault: Bool { self != .mealHint && self != .forecast }
+    var isOnByDefault: Bool { self != .mealHint && self != .forecast && self != .weekReview }
 
     var isOn: Bool {
         get { UserDefaults.standard.object(forKey: key) as? Bool ?? isOnByDefault }

@@ -55,6 +55,8 @@ jobs:
       - name: Ad-hoc sign with entitlements (so AltStore registers the App Group)
         run: |
           APP=apps/ios/build/Build/Products/Release-iphoneos/OpenMinipump.app
+          # AltStore cannot sign and install watch apps; the watch app comes with the App Store version.
+          rm -rf "$APP/Watch"
           sed "s/\$(OMP_BUNDLE_ID)/$BUNDLE_ID/" apps/ios/Widgets/Widgets.entitlements > widgets.ent
           sed "s/\$(OMP_BUNDLE_ID)/$BUNDLE_ID/" apps/ios/OpenMinipump/OpenMinipump.entitlements > app.ent
           codesign -f -s - --entitlements widgets.ent "$APP/PlugIns/OpenMinipumpWidgets.appex"

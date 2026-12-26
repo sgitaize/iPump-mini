@@ -31,6 +31,7 @@ struct OpenMinipumpWidgets: WidgetBundle {
 struct OpenMinipumpWidgets18: WidgetBundle {
     var body: some Widget {
         GlucoseWidget()
+        GlucoseCurveWidget()
         GlucoseLiveActivityWithSmall()
         #if DEBUG
         DummyLiveActivity()
@@ -82,6 +83,20 @@ struct GlucoseWidget: Widget {
     }
 }
 
+/// Small widget with a large curve, meant for CarPlay (iOS 26, Settings › General › CarPlay).
+@available(iOS 18.0, *)
+struct GlucoseCurveWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "glucose.curve", provider: Provider()) { entry in
+            CurveWidgetView(date: entry.date, snapshot: entry.snapshot)
+                .environment(\.locale, L10n.locale)
+        }
+        .configurationDisplayName("Glukose mit Verlauf")
+        .description("Klein, mit großem Verlauf. Gut für CarPlay.")
+        .supportedFamilies([.systemSmall])
+    }
+}
+
 // MARK: - Live Activity / Dynamic Island
 
 /// From iOS 18 the Live Activity also offers the small family: CarPlay (iOS 26) and the
@@ -98,7 +113,7 @@ struct GlucoseLiveActivity: Widget {
 
     static func configuration() -> some WidgetConfiguration {
         ActivityConfiguration(for: GlucoseActivityAttributes.self) { context in
-            LiveActivityRoot(state: context.state)
+            LiveActivityRoot(state: context.state, isStale: context.isStale)
                 .environment(\.locale, L10n.locale)
                 .activityBackgroundTint(nil)
         } dynamicIsland: { context in
@@ -124,7 +139,7 @@ struct GlucoseLiveActivity: Widget {
                             .padding(.horizontal, 4)
                     }
                     HStack {
-                        Text(s.date, style: .relative)
+                        Text(s.date.notInFuture(), style: .relative)
                         Spacer()
                         if let iob = s.iob { Text(verbatim: "IOB " + insulinUnits(iob, 2)) }
                     }

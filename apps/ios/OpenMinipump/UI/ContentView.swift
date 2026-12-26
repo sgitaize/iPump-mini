@@ -15,6 +15,7 @@ struct ContentView: View {
     /// Selected sensor value (its timestamp).
     @State private var glucoseSelection: Date?
     @State private var showOnboarding = Terms.needsOnboarding
+    @ObservedObject private var route = Route.shared
     /// Debug: `-screenshot` hides the status card (the simulator has no Bluetooth).
     #if DEBUG
     private static let debugScreen: String? = {
@@ -33,7 +34,7 @@ struct ContentView: View {
             WidgetGallery()
         } else if let screen = Self.debugScreen {
             // Screenshots: open a screen directly (-screen settings|features|reminders|
-            // alarms|statistics|messages|guide|terms|about).
+            // alarms|statistics|report|week|messages|guide|terms|about).
             switch screen {
             case "settings": SettingsView()
             default:
@@ -43,6 +44,8 @@ struct ContentView: View {
                     case "features": FeaturesView()
                     case "reminders": RemindersView()
                     case "statistics": StatisticsView()
+                    case "report": ReportView()
+                    case "week": WeekReviewView()
                     case "appearance": AppearanceSettingsView()
                     case "messages": PumpMessagesView()
                     case "guide": GuideView()
@@ -151,6 +154,14 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showPairing) { PairingGuideView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            // Only one sheet can be open: a tapped notification closes the others first.
+            .onChange(of: route.week?.id) { _, id in if id != nil { showSettings = false; showPairing = false } }
+            .sheet(item: $route.week) { week in
+                NavigationStack {
+                    WeekReviewView(end: week.end)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { route.week = nil } } }
+                }
+            }
             .fullScreenCover(isPresented: $showOnboarding) {
                 OnboardingView { showOnboarding = false }
             }
@@ -173,7 +184,7 @@ struct StatusBanner: View {
                 if let serial = link.pumpSerial { Text(serial).font(.caption).foregroundStyle(.secondary) }
             }
             if let last = store.lastDataAt {
-                Text("Letzte Daten \(last.formatted(.relative(presentation: .named).locale(L10n.locale)))")
+                Text("Letzte Daten \(last.notInFuture().formatted(.relative(presentation: .named).locale(L10n.locale)))")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if uploader.enabled {

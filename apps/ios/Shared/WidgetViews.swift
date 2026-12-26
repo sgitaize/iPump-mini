@@ -138,7 +138,7 @@ struct GlucoseWidgetView: View {
             }
             HStack(spacing: 6) {
                 if !deltaText.isEmpty { Text(verbatim: deltaText).fontWeight(.semibold) }
-                if let l = latest { Text(l.date, style: .relative) }
+                if let l = latest { Text(l.date.notInFuture(), style: .relative) }
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -330,28 +330,6 @@ struct GlucoseChartView: View {
     }
 }
 
-/// Trend arrows drawn tightly packed, so two or three arrows stay narrow and never get cut
-/// off or wrapped in small widget and Live Activity regions.
-struct TrendArrows: View {
-    let rate: Double?
-    let size: CGFloat
-    var weight: Font.Weight = .semibold
-    /// Narrow places (Dynamic Island next to another Live Activity) show a single arrow only.
-    var maxCount = 3
-
-    var body: some View {
-        let text = String(TrendArrow.text(rate).prefix(maxCount))
-        HStack(spacing: -size * 0.2) {
-            ForEach(Array(text.enumerated()), id: \.offset) { _, glyph in
-                Text(verbatim: String(glyph))
-            }
-        }
-        .font(.system(size: size, weight: weight))
-        .lineLimit(1)
-        .fixedSize()
-    }
-}
-
 /// Value with trend arrows for the expanded Dynamic Island. The leading region is narrow,
 /// so it steps down in size until it fits instead of cutting off the arrows.
 struct IslandValue: View {
@@ -496,7 +474,7 @@ struct LiveActivityView: View {
             .layoutPriority(2)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(unit.formatDelta(state.delta)) \(unit.label)").font(.subheadline.weight(.semibold))
-                Text(state.date, style: .relative).font(.caption).foregroundStyle(.secondary)
+                Text(state.date.notInFuture(), style: .relative).font(.caption).foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -517,10 +495,12 @@ struct LiveActivityView: View {
 /// Stack) or the lock screen banner.
 struct LiveActivityRoot: View {
     let state: GlucoseActivityAttributes.ContentState
+    /// Set by iOS 15 minutes after the value, also when the app no longer sends updates.
+    var isStale = false
 
     var body: some View {
         if #available(iOS 18.0, *) {
-            FamilySwitch(state: state)
+            FamilySwitch(state: state, isStale: isStale)
         } else {
             LiveActivityView(state: state).padding(16)
         }
@@ -529,87 +509,127 @@ struct LiveActivityRoot: View {
     @available(iOS 18.0, *)
     private struct FamilySwitch: View {
         let state: GlucoseActivityAttributes.ContentState
+        let isStale: Bool
         @Environment(\.activityFamily) private var family
 
         var body: some View {
             switch family {
-            case .small: LiveActivitySmallView(state: state)
+            case .small: LiveActivitySmallView(state: state, isStale: isStale)
             default: LiveActivityView(state: state).padding(16)
             }
         }
     }
 }
 
-/// Small Live Activity for CarPlay (and the Apple Watch Smart Stack). In the car only
-/// the value has to be readable at a glance: big value and arrows, change and age below,
-/// the curve only if there is room. Older than 15 min: value greyed out and struck through,
-/// so an outdated value is never mistaken for a current one.
+/// Small Live Activity for CarPlay (and the Apple Watch Smart Stack): value and arrows, change
+/// and age beside them, and the curve in all the room below. Older than 15 min: value greyed out
+/// and struck through, so an outdated value is never mistaken for a current one.
+@available(iOS 18.0, *)
 struct LiveActivitySmallView: View {
     let state: GlucoseActivityAttributes.ContentState
+    var isStale = false
 
     var body: some View {
         // Re-evaluated every minute, so "outdated" also shows without an update from the app.
         TimelineView(.periodic(from: state.date, by: 60)) { context in
-            content(stale: context.date.timeIntervalSince(state.date) > 15 * 60)
+            GeometryReader { geo in
+                GlanceView(points: state.points, latest: .init(date: state.date, mgdl: state.mgdl),
+                           trendRate: state.trendRate, delta: state.delta,
+                           stale: isStale || context.date.timeIntervalSince(state.date) > 15 * 60,
+                           size: geo.size)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+    }
+}
+
+/// Value line and curve for CarPlay, scaled to the room it gets (Live Activity and widget).
+@available(iOS 18.0, *)
+struct GlanceView: View {
+    let points: [WidgetSnapshot.Point]
+    let latest: WidgetSnapshot.Point
+    let trendRate: Double?
+    let delta: Int?
+    let stale: Bool
+    let size: CGSize
+    /// Tall places (the widget) put change and age below the value instead of beside it.
+    var stacked = false
+
+    private let unit = Prefs.unit
+    private let low = Prefs.low
+    private let high = Prefs.high
+
+    var body: some View {
+        let number = stacked ? min(46, size.height * 0.3) : min(38, max(24, size.height * 0.4))
+        VStack(alignment: .leading, spacing: stacked ? 4 : 1) {
+            HStack(alignment: .center, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(verbatim: unit.format(latest.mgdl))
+                        .font(.system(size: number, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .strikethrough(stale)
+                        .lineLimit(1)
+                        .fixedSize()
+                    if !stale { TrendArrows(rate: trendRate, size: number * 0.6, weight: .bold) }
+                }
+                .foregroundStyle(stale ? Color.secondary : RangeColor.color(latest.mgdl, low: low, high: high, neutral: .primary))
+                .layoutPriority(1)
+                Spacer(minLength: 2)
+                if !stacked { details(.trailing) }
+            }
+            .frame(height: number)
+            if stacked { HStack(spacing: 6) { deltaText; age }.font(.system(size: 13, weight: .semibold)) }
+            if points.count > 1 {
+                GlanceCurve(points: points, to: latest.date, low: low, high: high, unit: unit,
+                            labelSize: stacked ? 10 : 9, showsTime: size.height > 64, dimmed: stale)
+                    .frame(maxHeight: .infinity)
+            } else {
+                Spacer(minLength: 0)
+            }
         }
     }
 
-    private func content(stale: Bool) -> some View {
-        let unit = Prefs.unit
-        let color = stale ? Color.secondary : RangeColor.color(state.mgdl, low: Prefs.low, high: Prefs.high, neutral: .primary)
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: unit.format(state.mgdl))
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .strikethrough(stale)
-                    .lineLimit(1)
-                    .fixedSize()
-                if !stale { TrendArrows(rate: state.trendRate, size: 20, weight: .bold) }
-                Spacer(minLength: 4)
-                if !stale {
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(verbatim: unit.formatDelta(state.delta))
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.primary)
-                    Text(verbatim: unit.label).font(.caption2).foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                .fixedSize()
-                }
-            }
-            .foregroundStyle(color)
-            ViewThatFits(in: .vertical) {
-                VStack(alignment: .leading, spacing: 3) {
-                    curve
-                    footer
-                }
-                footer
-            }
+    private func details(_ alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            deltaText.font(.system(size: 14, weight: .bold, design: .rounded))
+            age.font(.system(size: 11, weight: .medium))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
     }
 
     @ViewBuilder
-    private var curve: some View {
-        if let points = state.curve, points.count > 1 {
-            LiveCurve(points: points, low: Prefs.low, high: Prefs.high, dimmed: false)
-                .frame(minHeight: 14, maxHeight: 30)
+    private var deltaText: some View {
+        if !stale, delta != nil {
+            Text(verbatim: unit.formatDelta(delta)).monospacedDigit().lineLimit(1).fixedSize()
         }
     }
 
-    private var footer: some View {
-        // "vor 3 Min." instead of a ticking "3 Min., 12 Sek.": calmer to read while driving.
-        HStack(spacing: 6) {
-            Text(state.date, format: .relative(presentation: .named, unitsStyle: .abbreviated))
-            Spacer(minLength: 4)
-            if let iob = state.iob { Text(verbatim: "IOB " + insulinUnits(iob, 1)) }
+    /// Counts on by itself: neither a Live Activity nor a widget is redrawn every minute.
+    private var age: some View {
+        Text(TimeDataSource<Date>.currentDate, format: .reference(to: latest.date.notInFuture(), allowedFields: [.hour, .minute], maxFieldCount: 1))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+}
+
+/// Second small widget: the same value, but most of the room goes to the curve. Made for CarPlay,
+/// where the first one is hard to read; works on the home screen as well.
+@available(iOS 18.0, *)
+struct CurveWidgetView: View {
+    let date: Date
+    let snapshot: WidgetSnapshot?
+
+    var body: some View {
+        GeometryReader { geo in
+            if let s = snapshot, let latest = s.latest {
+                GlanceView(points: s.points, latest: latest, trendRate: s.trendRate, delta: s.delta,
+                           stale: date.timeIntervalSince(latest.date) > 15 * 60, size: geo.size, stacked: true)
+            } else {
+                Text(verbatim: "–").font(.system(size: 46, weight: .bold, design: .rounded)).foregroundStyle(.secondary)
+            }
         }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
+        .containerBackground(for: .widget) { Color(.systemBackground) }
     }
 }
 

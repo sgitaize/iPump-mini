@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Data shared between the app and its widgets / Live Activity (App Group container).
+#if os(iOS)
 import ActivityKit
+#endif
 import Foundation
 
 struct WidgetSnapshot: Codable, Equatable {
@@ -66,10 +68,20 @@ enum SharedStore {
         try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
+    static func clear() {
+        if let url { try? FileManager.default.removeItem(at: url) }
+    }
+
     static func read() -> WidgetSnapshot? {
         guard let url, let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
     }
+}
+
+extension Date {
+    /// The clock of the pump may run a little ahead of the iPhone. A fresh value then lies seconds
+    /// in the future, and its age read "in 12 seconds" (seen in CarPlay).
+    func notInFuture(now: Date = Date()) -> Date { min(self, now) }
 }
 
 /// Medtronic arrows: one from 1 mg/dL/min, two from 2, three from 3.
@@ -87,6 +99,7 @@ func formatDelta(_ d: Int?) -> String {
     return d > 0 ? "+\(d)" : d == 0 ? "±0" : "\(d)"
 }
 
+#if os(iOS)
 struct GlucoseActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var mgdl: Int
@@ -97,6 +110,11 @@ struct GlucoseActivityAttributes: ActivityAttributes {
         /// Last 3 h for the curve on the lock screen: minutes before `date` and mg/dL.
         /// Compact on purpose (an update may be at most 4 KB).
         var curve: [CurvePoint]?
+
+        /// The curve with dates, oldest first.
+        var points: [WidgetSnapshot.Point] {
+            (curve ?? []).map { .init(date: date.addingTimeInterval(-Double($0.m) * 60), mgdl: $0.v) }.sorted { $0.date < $1.date }
+        }
     }
 
     struct CurvePoint: Codable, Hashable {
@@ -130,4 +148,5 @@ extension GlucoseActivityAttributes.ContentState {
         return s
     }
 }
+#endif
 #endif

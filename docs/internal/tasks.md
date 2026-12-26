@@ -1,6 +1,13 @@
 # Aufgabenliste
 
 ## ▶ Aktueller Stand (15.10.2026, Nachmittag) – hier weitermachen
+- **26.12.2026 – Bericht, Wochenrückblick, Apple Watch, CarPlay** (Branch `feat/languages`, nur lokal, nur iPhone, Build 10):
+  - Fertig: PDF-Bericht (14/30/90 Tage), Wochenrückblick mit Mitteilung (Standard aus), Watch-App + Komplikationen (`Watch/`, `WatchWidgets/`), CarPlay-Live-Aktivität und Widget „Glukose mit Verlauf“, alle Texte in sechs Sprachen.
+  - Speicher: `GlucoseArchive` hält 92 Tage in eigener Datei (höchstens zweimal am Tag geschrieben). Der `DataStore` bleibt bei 14 Tagen. Volle 90 Tage gibt es also erst ab etwa Mitte März 2027.
+  - Behoben: „in 12 Sekunden“ im CarPlay. Die Pumpenuhr geht manchmal vor, siehe `Date.notInFuture`.
+  - Am Gerät prüfen: CarPlay im Auto (Größe, Lesbarkeit, Widget), echte Uhr: wie oft die Komplikationen neue Werte bekommen (`transferCurrentComplicationUserInfo` ist bei WidgetKit-Komplikationen nicht zugesichert, Rückfall ist der Hintergrund-Abruf alle 15 min), Mitteilung am Sonntag.
+  - AltStore-Paket: die Pipeline entfernt die Watch-App (AltStore kann sie nicht signieren).
+  - Android hat davon nichts.
 - **26.12.2026 – Sprachen** (Branch `feat/languages`, baut auf `feat/insights` auf, nur lokal, nur iPhone): Russisch, Spanisch, Italienisch, Niederländisch. Russische Begriffe soweit passend aus der Android-Übersetzung (PR #5), Menünamen von iOS aus dem System übernommen.
   - Offen: Muttersprachler prüfen lassen, vor allem Alarmtexte und Nutzungsbedingungen. Android hat Spanisch, Italienisch und Niederländisch noch nicht. App-Store-Texte gibt es nur auf Deutsch und Englisch.
 - **26.12.2026 – Einblicke, Meldungen, Designs** (Branch `feat/insights`, nur lokal, nur iPhone, **nichts davon an der Pumpe getestet**):

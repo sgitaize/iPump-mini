@@ -25,7 +25,9 @@
 - **Pumpenhistorie:** Boli, SmartGuard-Autokorrekturen, Auto-Basal, Kohlenhydrate, BZ-Messungen und Kalibrierungen, Pausen. Lücken in der Sensorkurve werden aus der Pumpe nachgetragen.
 - **Graph** (3/6/12/24 h) mit Behandlungen und Insulin-Band. Antippen oder seitlich wischen zeigt Details (Uhrzeit, Wert, aktives Insulin, Abgaben).
 - **Alarme:** dringend niedrig, niedrig, hoch, schnelle Änderungen, Pumpenmeldungen, „keine Daten“, mit Stummschalten und Voreinstellungen.
-- **Widgets** für Home- und Sperrbildschirm, **Live-Aktivität / Dynamic Island**.
+- **Widgets** für Home- und Sperrbildschirm, **Live-Aktivität / Dynamic Island**, **CarPlay** mit großem Verlauf (iOS 26).
+- **Apple Watch:** App und Komplikationen mit Wert, Trend und Verlauf. Die Uhr bekommt die Werte vom iPhone.
+- **Statistik**, **Wochenrückblick** und ein **Bericht als PDF** für den Arzttermin (14, 30 oder 90 Tage), alles auf dem iPhone berechnet.
 - **Nightscout-Upload** (optional) und **lokale Nightscout-kompatible API** auf Port 17580 (inkl. `/pebble`).
 - **Deutsch, Englisch, Spanisch, Italienisch, Niederländisch und Russisch** (Android: Deutsch, Englisch, Russisch), hell/dunkel, mg/dL oder mmol/L, eigener Zielbereich.
 - **Ersteinrichtung** mit Nutzungsbedingungen, Checkliste und Anleitung in der App.

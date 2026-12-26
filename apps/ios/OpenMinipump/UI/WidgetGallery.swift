@@ -12,8 +12,8 @@ struct WidgetGallery: View {
         let snapshot = store.latest == nil ? WidgetSnapshot.placeholder : WidgetBridge.makeSnapshot(store: store)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                islandMatrix
                 carPlay
+                islandMatrix
                 if let latest = snapshot.latest {
                     let state = GlucoseActivityAttributes.ContentState(
                         mgdl: latest.mgdl, trendRate: snapshot.trendRate, delta: snapshot.delta, date: latest.date, iob: snapshot.iob,
@@ -104,26 +104,10 @@ struct WidgetGallery: View {
         }
     }
 
-    /// CarPlay small Live Activity (iOS 26), dark and light, at two plausible sizes.
+    /// CarPlay: small Live Activity and small widget, dark and light, fresh and outdated.
+    @ViewBuilder
     private var carPlay: some View {
-        let latest = WidgetBridge.makeSnapshot(store: store)
-        let curve = latest.latest.map { GlucoseActivityAttributes.curve(from: latest.points, latest: $0.date) }
-        let fresh = GlucoseActivityAttributes.ContentState(mgdl: 388, trendRate: 3.6, delta: 24, date: Date(), iob: 2.35, curve: curve)
-        let old = GlucoseActivityAttributes.ContentState(mgdl: 142, trendRate: -1.2, delta: -6, date: Date().addingTimeInterval(-25 * 60), iob: 0.4, curve: curve)
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: "CarPlay (small)").font(.caption.bold())
-            ForEach([ColorScheme.dark, .light], id: \.self) { scheme in
-                HStack(spacing: 8) {
-                    ForEach([(CGFloat(170), CGFloat(84)), (220, 100)], id: \.0) { size in
-                        LiveActivitySmallView(state: size.0 == 170 ? fresh : old)
-                            .frame(width: size.0, height: size.1)
-                            .background(scheme == .dark ? Color(white: 0.12) : Color(white: 0.95), in: RoundedRectangle(cornerRadius: 14))
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .environment(\.colorScheme, scheme)
-                    }
-                }
-            }
-        }
+        if #available(iOS 18.0, *) { CarPlayGallery(snapshot: WidgetBridge.makeSnapshot(store: store)) }
     }
 
     private func tile(_ family: WidgetFamily, _ s: WidgetSnapshot, width: CGFloat, height: CGFloat, lockScreen: Bool = false) -> some View {
@@ -133,6 +117,58 @@ struct WidgetGallery: View {
             .background(lockScreen ? AnyShapeStyle(.black.opacity(0.6)) : AnyShapeStyle(Color(.systemBackground)),
                         in: RoundedRectangle(cornerRadius: lockScreen ? 12 : 22))
             .environment(\.colorScheme, lockScreen ? .dark : .light)
+    }
+}
+
+@available(iOS 18.0, *)
+struct CarPlayGallery: View {
+    let snapshot: WidgetSnapshot
+
+    private func state(_ mgdl: Int?, _ rate: Double, _ delta: Int, minutesAgo: Double) -> GlucoseActivityAttributes.ContentState {
+        let date = Date().addingTimeInterval(-minutesAgo * 60)
+        return .init(mgdl: mgdl ?? snapshot.latest?.mgdl ?? 120, trendRate: rate, delta: delta, date: date, iob: 2.35,
+                     curve: snapshot.latest.map { GlucoseActivityAttributes.curve(from: snapshot.points, latest: $0.date) })
+    }
+
+    private func aged(_ minutes: Double) -> WidgetSnapshot {
+        var s = snapshot
+        s.points = s.points.map { .init(date: $0.date.addingTimeInterval(-minutes * 60), mgdl: $0.mgdl) }
+        return s
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: "CarPlay").font(.caption.bold())
+            ForEach([ColorScheme.dark, .light], id: \.self) { scheme in
+                HStack(spacing: 8) {
+                    activity(state(nil, 0.4, 3, minutesAgo: 2), 170, 84, scheme)
+                    activity(state(388, 3.6, 24, minutesAgo: 0), 170, 84, scheme)
+                }
+                HStack(spacing: 8) {
+                    activity(state(nil, -1.2, -6, minutesAgo: 22), 170, 84, scheme)
+                    activity(state(62, -2.2, -11, minutesAgo: 3), 190, 104, scheme)
+                }
+                HStack(spacing: 8) {
+                    widget(snapshot, scheme)
+                    widget(aged(22), scheme)
+                }
+            }
+        }
+    }
+
+    private func activity(_ s: GlucoseActivityAttributes.ContentState, _ w: CGFloat, _ h: CGFloat, _ scheme: ColorScheme) -> some View {
+        framed(LiveActivitySmallView(state: s), w, h, scheme)
+    }
+
+    private func widget(_ s: WidgetSnapshot, _ scheme: ColorScheme) -> some View {
+        framed(CurveWidgetView(date: Date(), snapshot: s).padding(14), 164, 164, scheme)
+    }
+
+    private func framed<V: View>(_ view: V, _ w: CGFloat, _ h: CGFloat, _ scheme: ColorScheme) -> some View {
+        view.frame(width: w, height: h)
+            .background(scheme == .dark ? Color(white: 0.12) : Color(white: 0.95), in: RoundedRectangle(cornerRadius: 14))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .environment(\.colorScheme, scheme)
     }
 }
 #endif

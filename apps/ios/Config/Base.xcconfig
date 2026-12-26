@@ -6,4 +6,5 @@ OMP_BUNDLE_ID = de.sgitaize.openminipump
 // Empty values switch them off completely; widgets then read from the app's local server.
 OMP_APP_ENTITLEMENTS = OpenMinipump/OpenMinipump.entitlements
 OMP_WIDGET_ENTITLEMENTS = Widgets/Widgets.entitlements
+OMP_WATCH_ENTITLEMENTS = Widgets/Widgets.entitlements
 #include? "Local.xcconfig"

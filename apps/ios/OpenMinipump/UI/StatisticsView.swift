@@ -79,6 +79,7 @@ struct StatisticsView: View {
     @AppStorage(Prefs.unitKey, store: Prefs.defaults) private var unitRaw = GlucoseUnit.mgdl.rawValue
     @AppStorage(Prefs.lowKey, store: Prefs.defaults) private var low = 70
     @AppStorage(Prefs.highKey, store: Prefs.defaults) private var high = 180
+    @AppStorage(Feature.report.key) private var showReport = Feature.report.isOnByDefault
     @State private var statistics: GlucoseStatistics?
     @Environment(\.appDesign) private var design
     private var unit: GlucoseUnit { GlucoseUnit(rawValue: unitRaw) ?? .mgdl }
@@ -101,6 +102,7 @@ struct StatisticsView: View {
                     }
                     if let i = s.insulin { insulin(i) }
                     if s.typicalDay.count > 3, days > 1 { typicalDay(s) }
+                    more
                     notes(s)
                 } else {
                     Text("Keine Werte in diesem Zeitraum").foregroundStyle(.secondary).padding(.top, 40)
@@ -157,40 +159,44 @@ struct StatisticsView: View {
     }
 
     private func typicalDay(_ s: GlucoseStatistics) -> some View {
-        let top = max(250, (s.typicalDay.map(\.upper).max() ?? 0) + 20)
-        return card {
+        card {
             Text("Typischer Tag").font(.headline)
-            Chart {
-                RectangleMark(yStart: .value("", low), yEnd: .value("", high)).foregroundStyle(.green.opacity(0.12))
-                ForEach(s.typicalDay) { p in
-                    AreaMark(x: .value("Zeit", p.minute), yStart: .value("", p.lower), yEnd: .value("", p.upper))
-                        .foregroundStyle(.blue.opacity(0.22))
-                }
-                ForEach(s.typicalDay) { p in
-                    LineMark(x: .value("Zeit", p.minute), y: .value("", p.median))
-                        .foregroundStyle(.blue)
-                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                }
-            }
-            .chartXScale(domain: 0...1440)
-            .chartYScale(domain: 40...top)
-            .chartXAxis {
-                AxisMarks(values: Array(stride(from: 0, through: 1440, by: 360))) { v in
-                    AxisGridLine()
-                    AxisValueLabel { if let m = v.as(Int.self) { Text(verbatim: String(format: "%02d", m / 60)) } }
-                }
-            }
-            .chartYAxis {
-                AxisMarks(position: .trailing, values: [low, high, 250].filter { Double($0) <= top }) { v in
-                    AxisGridLine()
-                    AxisValueLabel { if let g = v.as(Int.self) { Text(verbatim: unit.format(g)) } }
-                }
-            }
-            .frame(height: 190)
-            .accessibilityLabel(Text("Typischer Tag"))
+            TypicalDayChart(statistics: s, low: low, high: high, unit: unit)
+                .frame(height: 190)
+                .accessibilityLabel(Text("Typischer Tag"))
             Text("Die Linie zeigt deinen mittleren Verlauf. In der Fläche liegt die Hälfte deiner Werte zu dieser Uhrzeit.")
                 .font(.caption).foregroundStyle(.secondary)
         }
+    }
+
+    /// The two pages that belong to the statistics.
+    @ViewBuilder
+    private var more: some View {
+        NavigationLink { WeekReviewView() } label: {
+            link("Deine Woche", "Die letzten 7 Tage im Vergleich zur Woche davor", "calendar")
+        }
+        .accessibilityIdentifier("weekLink")
+        if showReport {
+            NavigationLink { ReportView() } label: {
+                link("Bericht erstellen", "Als PDF für deinen Arzttermin", "doc.text")
+            }
+            .accessibilityIdentifier("reportLink")
+        }
+    }
+
+    private func link(_ title: LocalizedStringKey, _ text: LocalizedStringKey, _ icon: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.title3).foregroundStyle(.tint).frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(text).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .padding()
+        .cardStyle()
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
@@ -210,5 +216,44 @@ struct StatisticsView: View {
         .font(.caption)
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Median and usual spread by time of day, over the target range.
+struct TypicalDayChart: View {
+    let statistics: GlucoseStatistics
+    let low: Int
+    let high: Int
+    let unit: GlucoseUnit
+
+    var body: some View {
+        let slots = statistics.typicalDay
+        let top = max(250, (slots.map(\.upper).max() ?? 0) + 20)
+        Chart {
+            RectangleMark(yStart: .value("", low), yEnd: .value("", high)).foregroundStyle(.green.opacity(0.12))
+            ForEach(slots) { p in
+                AreaMark(x: .value("Zeit", p.minute), yStart: .value("", p.lower), yEnd: .value("", p.upper))
+                    .foregroundStyle(.blue.opacity(0.22))
+            }
+            ForEach(slots) { p in
+                LineMark(x: .value("Zeit", p.minute), y: .value("", p.median))
+                    .foregroundStyle(.blue)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            }
+        }
+        .chartXScale(domain: 0...1440)
+        .chartYScale(domain: 40...top)
+        .chartXAxis {
+            AxisMarks(values: Array(stride(from: 0, through: 1440, by: 360))) { v in
+                AxisGridLine()
+                AxisValueLabel { if let m = v.as(Int.self) { Text(verbatim: String(format: "%02d", m / 60)) } }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: [low, high, 250].filter { Double($0) <= top }) { v in
+                AxisGridLine()
+                AxisValueLabel { if let g = v.as(Int.self) { Text(verbatim: unit.format(g)) } }
+            }
+        }
     }
 }

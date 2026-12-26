@@ -155,3 +155,26 @@ final class LiveActivityCurveTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(GlucoseActivityAttributes.ContentState.self, from: data), state)
     }
 }
+
+final class GlanceTests: XCTestCase {
+    /// Pump clock ahead of the iPhone: CarPlay showed "in 12 Sekunden".
+    func testAgeIsNeverInTheFuture() {
+        let now = Fixtures.t0
+        XCTAssertEqual(now.addingTimeInterval(12).notInFuture(now: now), now)
+        XCTAssertEqual(now.addingTimeInterval(-120).notInFuture(now: now), now.addingTimeInterval(-120))
+    }
+
+    func testCurveOfTheLiveActivityKeepsItsDates() {
+        let now = Fixtures.t0
+        let points = (0..<36).map { WidgetSnapshot.Point(date: now.addingTimeInterval(Double($0 - 35) * 300), mgdl: 100 + $0) }
+        let state = GlucoseActivityAttributes.ContentState(mgdl: 135, date: now, curve: GlucoseActivityAttributes.curve(from: points, latest: now))
+        XCTAssertEqual(state.points, points)
+    }
+
+    func testTimeLabelsAreFullHoursInsideTheCurve() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+        let to = Date(timeIntervalSince1970: 1_760_292_000 + 4 * 60)   // 18:04
+        let hours = GlanceCurve.fullHours(from: to.addingTimeInterval(-3 * 3600), to: to, calendar: cal)
+        XCTAssertEqual(hours.map { cal.component(.hour, from: $0) }, [16, 17], "18:00 would touch the edge")
+    }
+}

@@ -27,10 +27,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let key = response.notification.request.content.userInfo["alarmKey"] as? String
         let action = response.actionIdentifier
+        let opensWeek = response.notification.request.content.userInfo["open"] as? String == "week"
+        let shownAt = response.notification.date
         Task { @MainActor in
             if let key, let snooze = AlarmEngine.snoozeActions.first(where: { $0.id == action }) {
                 AlarmEngine.shared.snooze(key: key, minutes: snooze.minutes)
             }
+            if opensWeek, action == UNNotificationDefaultActionIdentifier { Route.shared.week = WeekRoute(end: shownAt) }
             completionHandler()
         }
     }
@@ -106,6 +109,7 @@ final class AppModel: ObservableObject {
         }, onCycle: {
             AlarmEngine.shared.checkMeal(readings: store.readings, treatments: store.treatments)
             Reminders.update(store: store)
+            WeekReminder.update(store: store)
         })
         store.onNewReading = { [weak self] in
             store.shared.recordWake()
@@ -125,6 +129,8 @@ final class AppModel: ObservableObject {
         }
         AlarmEngine.shared.log = log
         WidgetBridge.log = log
+        ReportFile.clear()
+        WatchLink.shared.start(store: store, log: log)
         AlarmEngine.shared.registerCategories()
         api.onStateChange = { [weak self] text in
             Task { @MainActor in self?.apiState = text }

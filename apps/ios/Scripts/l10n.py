@@ -55,7 +55,7 @@ EXTRA_KEYS = {"Kein Sensor aktiv"}
 def code_keys():
     keys = set(EXTRA_KEYS)
     tr = re.compile(r'L10n\.tr\(\s*"((?:[^"\\]|\\.)*)"')
-    for folder in ["OpenMinipump", "Shared", "Widgets"]:
+    for folder in ["OpenMinipump", "Shared", "Widgets", "Watch", "WatchWidgets"]:
         for f in (ROOT / folder).rglob("*.swift"):
             keys.update(unescape(m) for m in tr.findall(f.read_text()))
     # Texts from MiniMedKit that the app passes through L10n.tr(...) at runtime.
@@ -85,7 +85,7 @@ def main():
                 added += 1
         # Texts of App Intents, HealthKit prompts and helper functions are not found by the scan.
         # So only remove a text that no longer appears anywhere in the sources.
-        folders = [ROOT / "OpenMinipump", ROOT / "Shared", ROOT / "Widgets", KIT]
+        folders = [ROOT / "OpenMinipump", ROOT / "Shared", ROOT / "Widgets", ROOT / "Watch", ROOT / "WatchWidgets", KIT]
         source = "".join(f.read_text() for folder in folders for f in folder.rglob("*.swift"))
         removed = [k for k, v in strings.items()
                    if v.get("extractionState") == "manual" and k not in used and f'"{k}"' not in source]

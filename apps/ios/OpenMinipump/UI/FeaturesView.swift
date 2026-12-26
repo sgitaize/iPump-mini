@@ -24,6 +24,59 @@ private struct FeatureToggle: View {
     }
 }
 
+/// Weekly review with its day and time.
+private struct WeekReviewSection: View {
+    @EnvironmentObject private var store: DataStore
+    @ObservedObject private var engine = AlarmEngine.shared
+    @AppStorage(Feature.weekReview.key) private var isOn = Feature.weekReview.isOnByDefault
+    @AppStorage(WeekReminder.weekdayKey) private var weekday = WeekReminder.defaultWeekday
+    @AppStorage(WeekReminder.hourKey) private var hour = WeekReminder.defaultHour
+
+    /// In the order of the language: Monday first in German, Sunday first in English.
+    private var weekdays: [Int] {
+        var c = Calendar.current
+        c.locale = L10n.locale
+        return (0..<7).map { (c.firstWeekday - 1 + $0) % 7 + 1 }
+    }
+
+    private func name(_ weekday: Int) -> String {
+        var c = Calendar.current
+        c.locale = L10n.locale
+        return c.standaloneWeekdaySymbols[weekday - 1]
+    }
+
+    var body: some View {
+        Section {
+            FeatureToggle(.weekReview, "Wochenrückblick", "Einmal pro Woche eine Mitteilung: wie lange du im Zielbereich warst und wie es in der Woche davor war.")
+            if isOn {
+                Picker("Tag", selection: $weekday) {
+                    ForEach(weekdays, id: \.self) { Text(verbatim: name($0)).tag($0) }
+                }
+                Picker("Uhrzeit", selection: $hour) {
+                    ForEach(0..<24, id: \.self) { Text(verbatim: String(format: "%02d:00", $0)).tag($0) }
+                }
+            }
+        } footer: {
+            if isOn, !engine.notificationsAllowed {
+                Text("Mitteilungen sind in den iPhone-Einstellungen ausgeschaltet.").foregroundStyle(.orange)
+            }
+        }
+        .onAppear { engine.refreshSettings() }
+        .onChange(of: [isOn ? 1 : 0, weekday, hour]) { _, _ in WeekReminder.update(store: store) }
+    }
+}
+
+/// Switch for the watch: tells it right away.
+private struct WatchToggle: View {
+    @EnvironmentObject private var store: DataStore
+    @AppStorage(Feature.watch.key) private var isOn = Feature.watch.isOnByDefault
+
+    var body: some View {
+        FeatureToggle(.watch, "Apple Watch", "Zeigt den Wert und den Verlauf auf deiner Apple Watch. Die App installierst du in der Watch-App deines iPhones.")
+            .onChange(of: isOn) { _, _ in WatchLink.shared.send(store: store, urgent: true) }
+    }
+}
+
 /// Settings › Functions: every optional function with its own switch.
 struct FeaturesView: View {
     @AppStorage(Feature.mealHint.key) private var mealHint = Feature.mealHint.isOnByDefault
@@ -65,6 +118,13 @@ struct FeaturesView: View {
                 if mealHint {
                     Text("Du bekommst höchstens alle 2 Stunden einen Hinweis, nie einen Vorschlag für eine Dosis. Die App kann sich irren, zum Beispiel bei Stress oder fettem Essen. Je höher die Empfindlichkeit, desto früher kommt der Hinweis, aber desto öfter ist er falsch.")
                 }
+            }
+            WeekReviewSection()
+            Section {
+                FeatureToggle(.report, "Bericht für den Arzttermin", "Erstellt aus deinen Werten eine Seite als PDF. Du findest ihn in der Statistik.")
+                WatchToggle()
+            } header: {
+                Text("Bericht und Apple Watch")
             }
             Section {
                 FeatureToggle(.forecast, "30-Minuten-Prognose", "Zeigt im Verlauf gestrichelt, wo dein Wert in 30 Minuten etwa sein wird. Löst keine Alarme aus.")

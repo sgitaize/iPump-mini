@@ -47,7 +47,7 @@ private struct PumpMessageRow: View {
                 }
             }
             Spacer(minLength: 0)
-            Text(compact ? m.date.formatted(.relative(presentation: .named).locale(L10n.locale)) : m.date.formatted(date: .omitted, time: .shortened))
+            Text(compact ? m.date.notInFuture().formatted(.relative(presentation: .named).locale(L10n.locale)) : m.date.formatted(date: .omitted, time: .shortened))
                 .font(.caption).foregroundStyle(.secondary).monospacedDigit()
         }
     }

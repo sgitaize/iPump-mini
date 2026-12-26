@@ -33,6 +33,7 @@ final class DataStore: ObservableObject {
 
     private let retention: TimeInterval = 14 * 24 * 3600
     private let fileURL: URL
+    private let archive: GlucoseArchive
     private static var defaultFileURL: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -54,6 +55,7 @@ final class DataStore: ObservableObject {
     /// `fileURL` is only overridden by tests (own file instead of the real store).
     init(fileURL: URL? = nil) {
         self.fileURL = fileURL ?? Self.defaultFileURL
+        archive = GlucoseArchive(url: self.fileURL.deletingPathExtension().appendingPathExtension("archive.json"))
         UIDevice.current.isBatteryMonitoringEnabled = true
         if let data = try? Data(contentsOf: self.fileURL),
            let p = try? JSONDecoder().decode(Persisted.self, from: data) {
@@ -106,20 +108,7 @@ final class DataStore: ObservableObject {
         // 14 days of values (patterns need them); the last 6 hours are the plain wave, older ones
         // add a breakfast peak on most days and a few night lows on top of it.
         let cal = Calendar.current
-        func demoValue(_ t: Double) -> Double {
-            let base = 130 + 50 * sin(t / 9)
-            guard t >= 72 else { return base }
-            let date = now.addingTimeInterval(-t * 300)
-            let hour = Double(cal.component(.hour, from: date)) + Double(cal.component(.minute, from: date)) / 60
-            let day = Int((cal.startOfDay(for: date).timeIntervalSince1970 / 86400).rounded())
-            func bump(_ from: Double, _ to: Double) -> Double {
-                hour > from && hour < to ? pow(sin((hour - from) / (to - from) * .pi), 2) : 0
-            }
-            var v = base
-            if day % 7 < 4 { v += 95 * bump(8.2, 11.2) }                      // after breakfast on 4 of 7 days
-            if day % 5 == 0 { v -= bump(1.5, 4.5) * (base - 58) }             // night low on some days
-            return v
-        }
+        func demoValue(_ t: Double) -> Double { Self.demoValue(t, now: now) }
         readings = (0..<(14 * 288)).map { i in
             let t = Double(14 * 288 - 1 - i)
             return GlucoseReading(date: now.addingTimeInterval(-t * 300), mgdl: Int(demoValue(t)),
@@ -187,6 +176,49 @@ final class DataStore: ObservableObject {
         demoTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.addDemoReading() }
         }
+    }
+
+    /// Demo value `t` steps of 5 minutes before `now`.
+    private static func demoValue(_ t: Double, now: Date) -> Double {
+        let cal = Calendar.current
+        let base = 130 + 50 * sin(t / 9)
+        guard t >= 72 else { return base }
+        let date = now.addingTimeInterval(-t * 300)
+        let hour = Double(cal.component(.hour, from: date)) + Double(cal.component(.minute, from: date)) / 60
+        let day = Int((cal.startOfDay(for: date).timeIntervalSince1970 / 86400).rounded())
+        func bump(_ from: Double, _ to: Double) -> Double {
+            hour > from && hour < to ? pow(sin((hour - from) / (to - from) * .pi), 2) : 0
+        }
+        var v = base
+        if day % 7 < 4 { v += 95 * bump(8.2, 11.2) }                      // after breakfast on 4 of 7 days
+        if day % 5 == 0 { v -= bump(1.5, 4.5) * (base - 58) }             // night low on some days
+        return v
+    }
+
+    /// Everything stored of the last 90 days, for the report and the weekly review.
+    func history() async -> GlucoseArchive.Content {
+        guard persistenceEnabled else { return demoHistory() }
+        let live = (readings, treatments)
+        return await archive.load().merged(readings: live.0, treatments: live.1, now: Date())
+    }
+
+    /// Demo mode: the 14 days of the store plus invented older ones, a little higher than today.
+    private func demoHistory(now: Date = Date()) -> GlucoseArchive.Content {
+        let older = (14 * 288..<90 * 288).reversed().map { i -> GlucoseReading in
+            let v = Self.demoValue(Double(i), now: now) + Double(i) / 288 * 0.3
+            return GlucoseReading(date: now.addingTimeInterval(-Double(i) * 300), mgdl: Int(v), trendMgdlPerMin: nil, sessionOffsetMinutes: nil)
+        }
+        let insulin = (14 * 24..<90 * 24).reversed().flatMap { h -> [Treatment] in
+            let at = now.addingTimeInterval(-Double(h) * 3600)
+            var out = [Treatment(id: UInt32(10_000 + h * 3), date: at, kind: .autoBasal, value: 0.85)]
+            if h % 4 == 0 { out.append(Treatment(id: UInt32(10_001 + h * 3), date: at.addingTimeInterval(60), kind: .autoCorrection, value: 0.9)) }
+            if h % 24 == 0 {
+                out.append(Treatment(id: UInt32(20_000 + h), date: at.addingTimeInterval(120), kind: .carbs, value: 40))
+                out.append(Treatment(id: UInt32(10_002 + h * 3), date: at.addingTimeInterval(180), kind: .bolus, value: 3.5))
+            }
+            return out
+        }
+        return GlucoseArchive.Content(readings: older, treatments: insulin).merged(readings: readings, treatments: treatments, now: now)
     }
 
     /// Two earlier batteries and the current one, "high" since yesterday.
@@ -367,6 +399,7 @@ final class DataStore: ObservableObject {
         lastDataAt = Date()
         publish()
         save()
+        if persistenceEnabled { archive.saveIfDue(readings: readings, treatments: treatments) }
     }
 
     private func publish() {

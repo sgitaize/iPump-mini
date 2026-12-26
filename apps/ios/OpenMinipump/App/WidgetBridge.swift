@@ -23,11 +23,18 @@ enum WidgetBridge {
     static func update(store: DataStore) {
         let snapshot = makeSnapshot(store: store)
         SharedStore.write(snapshot)
+        var urgent = false
         if let latest = snapshot.latest, shouldReloadWidgets(latest) {
-            WidgetCenter.shared.reloadTimelines(ofKind: "glucose")
+            urgent = true
+            reloadWidgets()
             lastWidgetReload = (latest.mgdl, Date())
         }
+        WatchLink.shared.send(snapshot, urgent: urgent)   // complications have a similar budget
         updateLiveActivity(snapshot)
+    }
+
+    private static func reloadWidgets() {
+        for kind in ["glucose", "glucose.curve"] { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
     }
 
     /// Home and lock screen widgets get only ~40–70 background reloads per day; reloading
@@ -94,7 +101,8 @@ enum WidgetBridge {
     /// Live Activities can only be started while the app is in the foreground.
     static func appBecameActive(store: DataStore) {
         SharedStore.write(makeSnapshot(store: store))
-        WidgetCenter.shared.reloadTimelines(ofKind: "glucose")   // free while in the foreground
+        reloadWidgets()   // free while in the foreground
+        WatchLink.shared.send(store: store, urgent: false)
         guard liveActivityEnabled, ActivityAuthorizationInfo().areActivitiesEnabled,
               let state = state(for: store) else { return }
         let all = Activity<GlucoseActivityAttributes>.activities

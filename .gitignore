@@ -60,3 +60,5 @@ apps/ios/Config/Local.xcconfig
 .build/
 .swiftpm/
 apps/ios/Widgets/Info.plist
+apps/ios/Watch/Info.plist
+apps/ios/WatchWidgets/Info.plist

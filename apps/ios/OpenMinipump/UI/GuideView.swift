@@ -43,6 +43,10 @@ struct GuideView: View {
                           text: "Home-Bildschirm oder Sperrbildschirm lange drücken › Bearbeiten › Widget hinzufügen › iPump-mini. Das Aussehen änderst du unter Einstellungen › Widgets & Live-Aktivität.")
                 GuideItem(icon: "platter.filled.top.iphone", title: "Live-Aktivität",
                           text: "Zeigt Wert, Trend und Änderung in der Dynamic Island. iOS beendet sie nach spätestens 8 Stunden; beim nächsten Öffnen der App startet sie neu.")
+                GuideItem(icon: "car", title: "CarPlay",
+                          text: "Im Auto siehst du die Live-Aktivität von selbst (ab iOS 26). Für das Widget öffnest du in den iPhone-Einstellungen Allgemein › CarPlay, wählst dein Auto und fügst „Glukose mit Verlauf“ hinzu.")
+                GuideItem(icon: "applewatch", title: "Apple Watch",
+                          text: "Installiere iPump-mini in der Watch-App deines iPhones. Danach kannst du den Wert auch auf dein Zifferblatt legen. Die Uhr bekommt ihre Werte vom iPhone, es muss also in der Nähe sein. Ein durchgestrichener Wert ist älter als 15 Minuten.")
             }
 
             Section("Daten weitergeben") {

@@ -25,7 +25,9 @@
 - **Pump history:** boluses, SmartGuard auto corrections, auto basal, carbs, BG and calibrations, suspend/resume. Gaps in the sensor curve are filled from the pump.
 - **Graph** (3/6/12/24 h) with treatments and an insulin band. Tap or slide along it for details (time, value, IOB, insulin in that window).
 - **Alarms:** urgent low, low, high, rapid changes, pump alerts, “no data”, with snooze and presets.
-- **Widgets** for the Home and Lock Screen, **Live Activity / Dynamic Island**.
+- **Widgets** for the Home and Lock Screen, **Live Activity / Dynamic Island**, **CarPlay** with a large graph (iOS 26).
+- **Apple Watch:** app and complications with value, trend and graph. The watch gets its values from the iPhone.
+- **Statistics**, a **weekly review** and a **PDF report** for the doctor's appointment (14, 30 or 90 days), all calculated on the iPhone.
 - **Nightscout upload** (optional) and a **local Nightscout-compatible API** on port 17580 (incl. `/pebble`).
 - **German, English, Spanish, Italian, Dutch and Russian** (Android: German, English, Russian), light/dark, mg/dL or mmol/L, your own target range.
 - **First-run setup** with terms of use, a checklist and an in-app guide.
