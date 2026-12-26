@@ -10,7 +10,7 @@ struct PumpSettingsView: View {
     @AppStorage(SensorType.key) private var sensorType = ""
 
     var body: some View {
-        Form {
+        DesignForm {
             Section("Pumpe") {
                 LabeledContent("Name in der Pumpe", value: "Mobile \(link.advertisedName)")
                 LabeledContent("Seriennummer", value: link.pumpSerial ?? "–")
@@ -37,7 +37,7 @@ struct NightscoutSettingsView: View {
     @State private var testing = false
 
     var body: some View {
-        Form {
+        DesignForm {
             Section {
                 Toggle("Zu Nightscout hochladen", isOn: $uploader.enabled)
                 if uploader.enabled {
@@ -80,7 +80,7 @@ struct HealthSettingsView: View {
     let health: HealthSync
 
     var body: some View {
-        Form { HealthRows(health: health) }
+        DesignForm { HealthRows(health: health) }
             .settingsPage("Apple Health")
     }
 }
@@ -91,7 +91,7 @@ struct APISettingsView: View {
     @State private var pebbleMinutes = PebbleMonitor.minutes
 
     var body: some View {
-        Form {
+        DesignForm {
             Section {
                 LabeledContent("Status", value: model.apiState)
                 URLRow(title: "Auf diesem iPhone", url: "http://127.0.0.1:\(LocalAPIServer.port)/status.html")
@@ -143,14 +143,24 @@ struct AppearanceSettingsView: View {
     @AppStorage(Prefs.lowKey, store: Prefs.defaults) private var low = 70
     @AppStorage(Prefs.highKey, store: Prefs.defaults) private var high = 180
 
+    @Environment(\.appDesign) private var design
+
     var body: some View {
-        Form {
-            Section {
-                Picker("Darstellung", selection: $theme) {
-                    Text("Wie System").tag(AppTheme.system.rawValue)
-                    Text("Hell").tag(AppTheme.light.rawValue)
-                    Text("Dunkel").tag(AppTheme.dark.rawValue)
+        DesignForm {
+            Section("Design") {
+                DesignPicker()
+                if design == .standard {
+                    Picker("Darstellung", selection: $theme) {
+                        Text("Wie System").tag(AppTheme.system.rawValue)
+                        Text("Hell").tag(AppTheme.light.rawValue)
+                        Text("Dunkel").tag(AppTheme.dark.rawValue)
+                    }
+                } else {
+                    Text("Dieses Design hat feste Farben. Hell und Dunkel gibt es im Design Standard. Widgets und Live-Aktivität behalten ihr Aussehen.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
+            }
+            Section {
                 Picker("Sprache", selection: $language) {
                     Text("Wie System").tag(AppLanguage.system.rawValue)
                     Text("Deutsch").tag(AppLanguage.de.rawValue)
@@ -187,7 +197,7 @@ struct WidgetSettingsView: View {
     @State private var quietTo = WidgetBridge.quietTo
 
     var body: some View {
-        Form {
+        DesignForm {
             Section("Widgets") {
                 Picker("Stil", selection: $widgetStyle) {
                     Text("Schlicht").tag(WidgetStyle.plain.rawValue)
@@ -234,7 +244,7 @@ struct InfoSettingsView: View {
     @State private var demoChanged = false
 
     var body: some View {
-        Form {
+        DesignForm {
             Section {
                 NavigationLink("Nutzungsbedingungen") { TermsView() }
                 NavigationLink("Protokoll") { LogView() }
@@ -279,6 +289,7 @@ struct LogView: View {
                     .foregroundStyle(e.level == .error || e.level == .blocked ? .red : e.level == .warning ? .orange : .primary)
             }
         }
+        .pageStyle()
         .navigationTitle("Protokoll")
         .toolbar {
             ShareLink(item: EventLog.fileURL) { Image(systemName: "square.and.arrow.up") }

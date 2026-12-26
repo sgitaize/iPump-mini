@@ -43,6 +43,7 @@ struct ContentView: View {
                     case "features": FeaturesView()
                     case "reminders": RemindersView()
                     case "statistics": StatisticsView()
+                    case "appearance": AppearanceSettingsView()
                     case "messages": PumpMessagesView()
                     case "guide": GuideView()
                     case "terms": TermsView()
@@ -61,6 +62,7 @@ struct ContentView: View {
     private func pageScroll<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         ScrollView {
             VStack(spacing: 16) { content() }
+                .ink()
                 .padding()
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -134,6 +136,7 @@ struct ContentView: View {
                 if ProcessInfo.processInfo.arguments.contains("-outlook") { page = 1 }
             }
             #endif
+            .pageStyle()
             .navigationTitle("iPump-mini")
             // Inline: a large title cannot follow the inner (vertical) scroll views of the
             // pages and was drawn twice, blurred, while scrolling.
@@ -214,7 +217,7 @@ struct StatusBanner: View {
             }
         }
         .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .cardStyle()
     }
 
     private var color: Color {
@@ -233,19 +236,25 @@ struct GlucoseHeader: View {
     @AppStorage(Prefs.highKey, store: Prefs.defaults) private var high = 180
     /// Read here so that the header follows the switch.
     @AppStorage(Feature.outOfRange.key) private var outOfRange = Feature.outOfRange.isOnByDefault
+    @Environment(\.appDesign) private var design
     private var unit: GlucoseUnit { GlucoseUnit(rawValue: unitRaw) ?? .mgdl }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             VStack(spacing: 4) {
+                if design == .terminal {
+                    Text(verbatim: "$ sgv --now").font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 if let r = store.displayed {
                     let outside = OutOfRange.isMarker(r.mgdl)
                     let age = context.date.timeIntervalSince(r.date)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(verbatim: unit.format(r.mgdl))
-                            .font(.system(size: 72, weight: .bold, design: .rounded))
+                            .font(.system(size: 72, weight: design.numberWeight, design: design.numberDesign))
                             .monospacedDigit()
-                            .foregroundStyle(age > 15 * 60 ? Color.secondary : RangeColor.color(r.mgdl, low: low, high: high, neutral: .primary))
+                            .foregroundStyle(age > 15 * 60 ? Color.secondary : design.rangeColor(r.mgdl, low: low, high: high))
+                            .shadow(color: design == .neon ? design.rangeColor(r.mgdl, low: low, high: high).opacity(0.7) : .clear, radius: 14)
                             .strikethrough(age > 15 * 60)
                         Text(arrow(r.trendMgdlPerMin)).font(.system(size: 40))
                     }
@@ -255,6 +264,11 @@ struct GlucoseHeader: View {
                             Text(r.mgdl == OutOfRange.below ? "unter dem Messbereich" : "über dem Messbereich")
                         } else if let d = delta { Text(verbatim: unit.formatDelta(d)) }
                         Text(ageText(age))
+                        // The designs have their own colours, so the range is also said in words.
+                        if design != .standard, !outside, age <= 15 * 60, r.mgdl < low || r.mgdl > high {
+                            Text(r.mgdl < low ? "Niedrig" : "Hoch").bold()
+                                .foregroundStyle(design.rangeColor(r.mgdl, low: low, high: high))
+                        }
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -296,6 +310,7 @@ struct GlucoseChart: View {
     @AppStorage(Prefs.highKey, store: Prefs.defaults) private var high = 180
     private var unit: GlucoseUnit { GlucoseUnit(rawValue: unitRaw) ?? .mgdl }
     @AppStorage(Feature.forecast.key) private var showForecast = Feature.forecast.isOnByDefault
+    @Environment(\.appDesign) private var design
     @Binding var insulinSelection: Date?
     @Binding var glucoseSelection: Date?
     /// What a running drag scrubs through; decided by its first movement.
@@ -420,7 +435,7 @@ struct GlucoseChart: View {
             ForEach(points, id: \.date) { r in
                 PointMark(x: .value("Zeit", r.date), y: .value("mg/dL", r.mgdl))
                     .symbolSize(r.date == glucoseSelection ? 90 : hours > 6 ? 10 : 24)
-                    .foregroundStyle(RangeColor.color(r.mgdl, low: low, high: high, neutral: .primary))
+                    .foregroundStyle(design.rangeColor(r.mgdl, low: low, high: high))
             }
             if let forecast, let last = points.last {
                 ForEach([(last.date, last.mgdl), (forecast.date, forecast.mgdl)], id: \.0) { p in
@@ -605,7 +620,7 @@ struct InsulinBlockDetail: View {
             }
         }
         .padding(10)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .cardStyle(10)
     }
 
     private func sum(_ kind: Treatment.Kind, _ title: LocalizedStringKey, _ c: Color) -> some View {
@@ -703,7 +718,7 @@ struct Tile: View {
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .padding(12)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .cardStyle(12)
     }
 }
 
@@ -748,7 +763,7 @@ struct SensorTypeCard: View {
                 }
             }
             .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .cardStyle()
         }
     }
 }
@@ -767,7 +782,7 @@ struct MuteBanner: View {
             }
             .font(.subheadline)
             .padding(12)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .cardStyle(12)
         }
     }
 }
@@ -826,7 +841,7 @@ struct GlucosePointDetail: View {
             }
         }
         .padding(10)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .cardStyle(10)
     }
 }
 
@@ -885,6 +900,7 @@ struct ChartScrubbingKey: PreferenceKey {
 /// Page indicator below the two home pages; the labels can also be tapped.
 struct PageSwitcher: View {
     @Binding var page: Int?
+    @Environment(\.appDesign) private var design
 
     var body: some View {
         HStack(spacing: 6) {
@@ -905,7 +921,7 @@ struct PageSwitcher: View {
                 .foregroundStyle(active ? .primary : .secondary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 5)
-                .background(active ? AnyShapeStyle(Color(.systemBackground)) : AnyShapeStyle(.clear), in: Capsule())
+                .background(active ? AnyShapeStyle(design.card ?? Color(.systemBackground)) : AnyShapeStyle(.clear), in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

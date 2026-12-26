@@ -113,7 +113,7 @@ struct OnboardingView: View {
     }
 
     private var setup: some View {
-        List {
+        DesignList {
             Section {
                 Text("Diese Schritte kannst du auch später in den Einstellungen erledigen.")
                     .font(.subheadline).foregroundStyle(.secondary)

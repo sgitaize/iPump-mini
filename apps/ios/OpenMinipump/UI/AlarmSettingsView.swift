@@ -7,7 +7,7 @@ struct AlarmSettingsView: View {
     @ObservedObject private var engine = AlarmEngine.shared
 
     var body: some View {
-        Form {
+        DesignForm {
             Section {
                 ForEach(AlarmConfig.Preset.allCases) { preset in
                     Button {

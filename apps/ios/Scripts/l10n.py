@@ -47,6 +47,10 @@ def code_keys():
     alarms = (KIT / "Alarms/PumpAlarms.swift").read_text()
     keys.update(re.findall(r'title: "([^"]+)"', alarms))
     keys.update(re.findall(r'case \.\w+: "([^"]+)"', alarms))
+    detail = (KIT / "Alarms/PumpAlarmDetail.swift").read_text()
+    keys.update(re.findall(r'0x[0-9A-Fa-f]+: "([^"]+)"', detail))
+    keys.update(re.findall(r'return "([^"]+)"', detail))
+    keys.update(re.findall(r'case \.\w+: "([^"]+)"', (KIT / "Insights/PumpBattery.swift").read_text()))
     idd = (KIT / "Protocol/IDDRecords.swift").read_text()
     keys.update(re.findall(r'case (?:0x[0-9A-Fa-f]+|\.\w+): "([^"]+)"', idd))
     return {k for k in keys if k and k != "–"}
@@ -63,7 +67,12 @@ def main():
             if k not in strings:
                 strings[k] = {"extractionState": "manual"}
                 added += 1
-        removed = [k for k, v in strings.items() if v.get("extractionState") == "manual" and k not in used]
+        # Texts of App Intents, HealthKit prompts and helper functions are not found by the scan.
+        # So only remove a text that no longer appears anywhere in the sources.
+        folders = [ROOT / "OpenMinipump", ROOT / "Shared", ROOT / "Widgets", KIT]
+        source = "".join(f.read_text() for folder in folders for f in folder.rglob("*.swift"))
+        removed = [k for k, v in strings.items()
+                   if v.get("extractionState") == "manual" and k not in used and f'"{k}"' not in source]
         for k in removed:
             del strings[k]
         save(d)

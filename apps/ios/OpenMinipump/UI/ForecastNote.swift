@@ -36,7 +36,7 @@ struct ForecastNote: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .cardStyle(12)
         // Looks back over two weeks: once an hour is enough, and off the main thread.
         .task(id: store.readings.last.map { Int($0.date.timeIntervalSince1970 / 3600) }) {
             let readings = store.readings, treatments = store.treatments

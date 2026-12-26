@@ -7,7 +7,7 @@ struct PairingGuideView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            DesignList {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Diese App erscheint an der Pumpe als")

@@ -187,6 +187,7 @@ struct OpenMinipumpApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(Prefs.languageKey, store: Prefs.defaults) private var language = AppLanguage.system.rawValue
     @AppStorage(Prefs.themeKey, store: Prefs.defaults) private var theme = AppTheme.system.rawValue
+    @AppStorage(AppDesign.key, store: Prefs.defaults) private var design = AppDesign.standard.rawValue
 
     var body: some Scene {
         WindowGroup {
@@ -196,7 +197,8 @@ struct OpenMinipumpApp: App {
                 .environmentObject(model.link)
                 .environmentObject(model.log)
                 .environmentObject(model.uploader)
-                .appPreferences(language: language, theme: theme)
+                .appDesign(design, theme: theme)
+                .appPreferences(language: language)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {

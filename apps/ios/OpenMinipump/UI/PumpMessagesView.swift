@@ -38,7 +38,7 @@ private struct PumpMessageRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: m.symbol).foregroundStyle(m.tint).frame(width: 22)
             VStack(alignment: .leading, spacing: 3) {
-                Text(PumpMessageText.title(m)).font(.subheadline.weight(.medium))
+                Text(PumpMessageText.title(m)).font(.subheadline.weight(.medium)).ink()
                 if !compact {
                     if let text = PumpMessageText.explanation(m, unit: GlucoseUnit(rawValue: unitRaw) ?? .mgdl) {
                         Text(text).font(.subheadline).foregroundStyle(.secondary)
@@ -85,7 +85,7 @@ struct PumpMessagesCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .cardStyle()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -100,7 +100,7 @@ struct PumpMessagesView: View {
     var body: some View {
         let entries = PumpMessageLog.entries(store.pumpMessages).filter { !alertsOnly || $0.message.source == .alert }
         let days = Dictionary(grouping: entries) { Calendar.current.startOfDay(for: $0.message.date) }
-        List {
+        DesignList {
             Section {
                 Picker("Anzeigen", selection: $alertsOnly) {
                     Text("Alles").tag(false)

@@ -15,7 +15,7 @@ struct KeyImportView: View {
     @State private var loading = false
 
     var body: some View {
-        Form {
+        DesignForm {
             Section {
                 LabeledContent("Status") {
                     Label(status, systemImage: link.keyDatabase != nil ? "checkmark.circle.fill" : "xmark.circle")

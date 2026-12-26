@@ -150,6 +150,12 @@ final class DataStore: ObservableObject {
             return [Treatment(id: UInt32(1000 + d * 2), date: at, kind: .carbs, value: 40),
                     Treatment(id: UInt32(1001 + d * 2), date: at.addingTimeInterval(120), kind: .bolus, value: 3.5)]
         }.flatMap { $0 }
+        // SmartGuard insulin of the days before, for the statistics.
+        treatments += (4..<(14 * 24)).flatMap { h -> [Treatment] in
+            let at = now.addingTimeInterval(-Double(h) * 3600)
+            return [Treatment(id: UInt32(2000 + h), date: at, kind: .autoBasal, value: 0.85)]
+                + (h % 4 == 0 ? [Treatment(id: UInt32(3000 + h), date: at.addingTimeInterval(60), kind: .autoCorrection, value: 0.9)] : [])
+        }
         treatments.sort { $0.date < $1.date }   // like addTreatments
         supplyHistory = Self.demoSupplyHistory(now: now)
         // Ends at the current IOB of the status below (1.85 U) and decays towards it.
@@ -163,6 +169,13 @@ final class DataStore: ObservableObject {
         demo.algorithm = decode(#"{"shieldState":2,"readinessState":0}"#)
         demo.basal = decode(#"{"profileNumber":1,"unitsPerHour":0.85}"#)
         snapshot = demo
+        #if DEBUG
+        // Screenshot of the display below the measuring range.
+        if ProcessInfo.processInfo.arguments.contains("-demoLow") {
+            snapshot.status = decode(#"{"therapyControlState":85,"operationalState":150,"reservoirUnits":142,"reservoirAttached":true,"sensorConnectivity":1,"sensorMessageState":9}"#)
+        }
+        #endif
+        statusAt = now
         lastDataAt = now
         touched()
         demoTimer?.invalidate()

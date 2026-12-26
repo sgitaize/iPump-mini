@@ -45,7 +45,7 @@ struct OutlookPreview: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                .cardStyle()
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

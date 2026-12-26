@@ -94,7 +94,7 @@ enum BatteryFormat {
             parts.append(o.batteries == 1 ? L10n.tr("Geschätzt aus deiner letzten Batterie.")
                                           : L10n.tr("Geschätzt aus deinen letzten %d Batterien.", o.batteries))
         }
-        if let i = o.inserted { parts.append(L10n.tr("Eingesetzt am %@", i.formatted(.dateTime.weekday().day().month().locale(L10n.locale))) + ".") }
+        if let i = o.inserted { parts.append(L10n.tr("Eingesetzt am %@", i.formatted(.dateTime.weekday().day().month(.defaultDigits).locale(L10n.locale)))) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
@@ -166,7 +166,7 @@ struct SupplyCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .cardStyle()
         }
     }
 

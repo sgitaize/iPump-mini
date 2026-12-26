@@ -8,6 +8,7 @@ struct SettingsView: View {
     @EnvironmentObject private var link: PumpLink
     @EnvironmentObject private var uploader: NightscoutUploader
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appDesign) private var design
     /// Only read to redraw the state on the right when coming back from a page.
     @State private var visits = 0
 
@@ -16,7 +17,7 @@ struct SettingsView: View {
     var body: some View {
         let _ = visits
         NavigationStack {
-            List {
+            DesignList {
                 Section {
                     row("Pumpe & Sensor", "cross.vial.fill", .blue, DemoMode.isOn ? L10n.tr("Demo-Modus") : link.phase.label) { PumpSettingsView() }
                 }
@@ -58,10 +59,10 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(design.accent ?? .white)
                     .frame(width: 29, height: 29)
-                    .background(color.gradient, in: RoundedRectangle(cornerRadius: 7))
-                Text(title)
+                    .background(design == .standard ? AnyShapeStyle(color.gradient) : AnyShapeStyle(design.page), in: RoundedRectangle(cornerRadius: design.radius(7) / (design == .standard ? 1 : 2)))
+                Text(title).ink()
                 Spacer(minLength: 8)
                 if let value { Text(value).foregroundStyle(.secondary).lineLimit(1) }
             }

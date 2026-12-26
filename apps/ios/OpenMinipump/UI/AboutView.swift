@@ -22,7 +22,7 @@ struct AboutView: View {
     }
 
     var body: some View {
-        List {
+        DesignList {
             Section {
                 LabeledContent("App", value: "iPump-mini")
                 LabeledContent("Version", value: version)
@@ -52,6 +52,9 @@ struct AboutView: View {
             Section {
                 Source(title: "OpenMinimed", detail: "Protokoll-Dokumentation, PythonSake, JavaSake, PythonPumpConnector (GPL-3.0). Die SAKE-Implementierung dieser App ist ein Swift-Port davon.",
                        url: "https://github.com/OpenMinimed")
+                Source(title: "OpenMinimed/PebbleOS", detail: "Essen-Erkennung und 30-Minuten-Prognose: Netze und Berechnung von Pal Marci und Morten Fyhn Amundsen (Apache-2.0), für diese App nach Swift übertragen und angepasst.",
+                       url: "https://github.com/OpenMinimed/PebbleOS")
+                NavigationLink("Apache-Lizenz 2.0") { LicenseText() }
                 Source(title: "Bluetooth SIG", detail: "Spezifikationen Insulin Delivery Service (IDS), Continuous Glucose Monitoring Service (CGMS), GATT Specification Supplement.",
                        url: "https://www.bluetooth.com/specifications/specs/")
                 Source(title: "Nightscout", detail: "API-Format der lokalen Schnittstelle (cgm-remote-monitor).",
@@ -88,5 +91,22 @@ private struct Source: View {
             Text(detail).font(.caption).foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Full text of LICENSES/Apache-2.0.txt; the licence requires a copy to come with the app.
+private struct LicenseText: View {
+    private var text: String {
+        Bundle.main.url(forResource: "Apache-2.0", withExtension: "txt")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+
+    var body: some View {
+        ScrollView {
+            Text(verbatim: text).font(.caption2.monospaced()).ink().textSelection(.enabled).padding()
+        }
+        .pageStyle()
+        .navigationTitle("Apache-Lizenz 2.0")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

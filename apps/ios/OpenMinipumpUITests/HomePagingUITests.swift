@@ -55,3 +55,41 @@ final class HomePagingUITests: XCTestCase {
         XCTAssertTrue(outlookVisible, "tapping the preview must open the outlook page")
     }
 }
+
+/// Settings: short list, one page per topic; the design can be switched without leaving the page.
+final class SettingsUITests: XCTestCase {
+    func testSwitchingTheDesignKeepsThePageOpen() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Einstellungen"].waitForExistence(timeout: 10))
+        app.buttons["Einstellungen"].tap()
+        app.staticTexts["Aussehen"].tap()
+        for design in ["terminal", "retro", "neon", "paper", "standard"] {
+            let button = app.buttons["design.\(design)"]
+            XCTAssertTrue(button.waitForExistence(timeout: 5), design)
+            button.tap()
+            XCTAssertTrue(button.isSelected, design)
+        }
+        XCTAssertTrue(app.navigationBars["Aussehen"].exists)
+    }
+
+    func testEverySettingsPageOpens() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Einstellungen"].waitForExistence(timeout: 10))
+        app.buttons["Einstellungen"].tap()
+        for title in ["Pumpe & Sensor", "Funktionen", "Alarme", "Erinnerungen", "Aussehen", "Widgets & Live-Aktivität",
+                      "Nightscout", "Apple Health", "Lokale API & Pebble", "Anleitung", "Info"] {
+            let row = app.staticTexts[title].firstMatch
+            _ = row.waitForExistence(timeout: 2)
+            if !row.exists || !row.isHittable { app.swipeUp() }
+            XCTAssertTrue(row.waitForExistence(timeout: 3), title)
+            row.tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 3), title)
+            app.navigationBars[title].buttons.firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Einstellungen"].waitForExistence(timeout: 3), title)
+        }
+    }
+}

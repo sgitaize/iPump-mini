@@ -17,7 +17,7 @@ private struct FeatureToggle: View {
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(title).ink()
                 Text(text).font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -31,7 +31,7 @@ struct FeaturesView: View {
     @AppStorage(Feature.outOfRange.key) private var outOfRange = Feature.outOfRange.isOnByDefault
 
     var body: some View {
-        Form {
+        DesignForm {
             Section {
                 FeatureToggle(.outOfRange, "Unter 50 und über 400",
                               "Zeigt „< 50“ oder „> 400“, wenn die Pumpe keinen genauen Wert mehr hat, und löst „Dringend niedrig“ oder „Hoch“ aus.")
@@ -92,7 +92,7 @@ struct RemindersView: View {
     @AppStorage(Reminders.quietToKey) private var quietTo = 7
 
     var body: some View {
-        Form {
+        DesignForm {
             Section {
                 toggle(.sensor, L10n.tr("24 h und 3 h vorher"), $sensor)
                 toggle(.infusionSet, L10n.tr("Am %d. Tag um 20 Uhr", setDays), $infusionSet)
@@ -127,7 +127,7 @@ struct RemindersView: View {
     private func toggle(_ kind: ReminderKind, _ detail: String, _ isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(kind.title)
+                Text(kind.title).ink()
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
         }

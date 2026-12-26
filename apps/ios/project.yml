@@ -16,6 +16,8 @@ targets:
     sources:
       - OpenMinipump
       - Shared
+      - path: ../../LICENSES/Apache-2.0.txt
+        buildPhase: resources
     dependencies:
       - package: MiniMedKit
       - target: OpenMinipumpWidgets

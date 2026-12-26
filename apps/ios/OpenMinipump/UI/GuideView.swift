@@ -4,7 +4,7 @@ import SwiftUI
 /// In-app manual: setup, background operation and the notification pitfalls.
 struct GuideView: View {
     var body: some View {
-        List {
+        DesignList {
             Section("Einrichtung") {
                 GuideItem(icon: "key", title: "Schlüsseldatenbank",
                           text: "Die App braucht einmalig die Schlüsseldatenbank für die verschlüsselte Verbindung. Einstellungen › Pumpe & Sensor › Schlüsseldatenbank › „Von OpenMinimed laden“.")

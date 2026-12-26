@@ -65,7 +65,7 @@ struct StatisticsCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .cardStyle()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -80,6 +80,7 @@ struct StatisticsView: View {
     @AppStorage(Prefs.lowKey, store: Prefs.defaults) private var low = 70
     @AppStorage(Prefs.highKey, store: Prefs.defaults) private var high = 180
     @State private var statistics: GlucoseStatistics?
+    @Environment(\.appDesign) private var design
     private var unit: GlucoseUnit { GlucoseUnit(rawValue: unitRaw) ?? .mgdl }
 
     var body: some View {
@@ -107,6 +108,7 @@ struct StatisticsView: View {
             }
             .padding()
         }
+        .pageStyle()
         .navigationTitle("Statistik")
         .navigationBarTitleDisplayMode(.inline)
         .modifier(StatisticsLoader(days: days, result: $statistics))
@@ -116,18 +118,18 @@ struct StatisticsView: View {
         VStack(alignment: .leading, spacing: 10) { content() }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .cardStyle()
     }
 
     private func range(_ s: GlucoseStatistics) -> some View {
         card {
             Text("Zeit im Zielbereich").font(.headline)
-            Text(verbatim: "\(s.inRange) %").font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
+            Text(verbatim: "\(s.inRange) %").font(.system(size: 40, weight: .bold, design: design.numberDesign)).monospacedDigit()
             RangeBar(statistics: s)
             HStack {
-                Text(L10n.tr("%d %% unter %@", s.below, unit.format(low))).foregroundStyle(.red)
+                Text(L10n.tr("%d %% unter %@", s.below, unit.format(low))).foregroundStyle(design.low)
                 Spacer()
-                Text(L10n.tr("%d %% über %@", s.above, unit.format(high))).foregroundStyle(.orange)
+                Text(L10n.tr("%d %% über %@", s.above, unit.format(high))).foregroundStyle(design.high)
             }
             .font(.subheadline)
         }

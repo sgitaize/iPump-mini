@@ -140,10 +140,9 @@ enum L10n {
 }
 
 extension View {
-    /// Applies language and theme from the settings.
-    func appPreferences(language: String, theme: String) -> some View {
+    /// Applies the language from the settings.
+    func appPreferences(language: String) -> some View {
         environment(\.locale, L10n.locale)
-            .preferredColorScheme(AppTheme(rawValue: theme)?.colorScheme)
             .id(language)
     }
 }
