@@ -3,8 +3,9 @@
 
   python3 Scripts/l10n.py keys            add keys used via L10n.tr and texts from MiniMedKit
                                           (pump alarms, sensor messages, modes)
-  python3 Scripts/l10n.py missing         print keys without English translation as JSON
-  python3 Scripts/l10n.py apply en.json   merge {"German key": "English"} into the catalog
+  python3 Scripts/l10n.py missing [lang]        print keys without translation as JSON (default: en)
+  python3 Scripts/l10n.py apply file.json [lang]  merge {"German key": "translation"} into the catalog
+  python3 Scripts/l10n.py check                 missing texts and wrong placeholders in all languages
 
 SwiftUI texts are extracted by the compiler (SWIFT_EMIT_LOC_STRINGS) and merged with
 `xcrun xcstringstool sync` – see docs/en/translating.md.
@@ -14,6 +15,20 @@ import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "Shared/Localizable.xcstrings"
 KIT = ROOT.parent.parent / "core/MiniMedKit/Sources/MiniMedKit"
+
+
+LANGUAGES = ["en", "ru", "es", "it", "nl"]
+
+
+def placeholders(text):
+    """Placeholder types in argument order, so that "%2$@ … %1$d" equals "%d … %@"."""
+    found, n = {}, 0
+    for pos, kind in re.findall(r"%(?:(\d+)\$)?(lld|[@d%])", text):
+        if kind == "%":
+            continue
+        n += 1
+        found[int(pos) if pos else n] = kind
+    return [found[k] for k in sorted(found)]
 
 
 def load():
@@ -60,6 +75,7 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "missing"
     d = load()
     strings = d["strings"]
+    lang = sys.argv[-1] if sys.argv[-1] in LANGUAGES else "en"
     if cmd == "keys":
         added = 0
         used = code_keys()
@@ -79,19 +95,37 @@ def main():
         print(f"{added} keys added, {len(removed)} unused removed, {len(strings)} total")
     elif cmd == "missing":
         out = {k: "" for k, v in strings.items()
-               if v.get("shouldTranslate", True) and "en" not in v.get("localizations", {})
+               if v.get("shouldTranslate", True) and lang not in v.get("localizations", {})
                and v.get("extractionState") != "stale"}
         print(json.dumps(out, ensure_ascii=False, indent=1))
     elif cmd == "apply":
         tr = json.loads(pathlib.Path(sys.argv[2]).read_text())
         n = 0
-        for k, en in tr.items():
-            if not en or k not in strings:
+        for k, text in tr.items():
+            if not text or k not in strings:
                 continue
-            strings[k].setdefault("localizations", {})["en"] = {"stringUnit": {"state": "translated", "value": en}}
+            strings[k].setdefault("localizations", {})[lang] = {"stringUnit": {"state": "translated", "value": text}}
             n += 1
         save(d)
         print(f"{n} translations applied")
+    elif cmd == "check":
+        problems = 0
+        for k, v in strings.items():
+            if not v.get("shouldTranslate", True) or v.get("extractionState") == "stale":
+                continue
+            for code in LANGUAGES:
+                unit = v.get("localizations", {}).get(code, {}).get("stringUnit")
+                if not unit:
+                    print(f"{code}: missing: {k}")
+                elif placeholders(unit["value"]) != placeholders(k):
+                    print(f"{code}: placeholders differ: {k} -> {unit['value']}")
+                elif re.search(r"%\d+\$", unit["value"]) and re.search(r"%(?:lld|[@d])", unit["value"]):
+                    print(f"{code}: numbered and plain placeholders mixed: {unit['value']}")
+                else:
+                    continue
+                problems += 1
+        print(f"{problems} problems")
+        sys.exit(1 if problems else 0)
     else:
         sys.exit(__doc__)
 

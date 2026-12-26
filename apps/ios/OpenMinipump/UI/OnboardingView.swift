@@ -51,11 +51,9 @@ struct OnboardingView: View {
                     .foregroundStyle(.secondary)
             }
             Picker("Sprache", selection: $language) {
-                Text("Wie System").tag(AppLanguage.system.rawValue)
-                Text("Deutsch").tag(AppLanguage.de.rawValue)
-                Text("English").tag(AppLanguage.en.rawValue)
+                ForEach(AppLanguage.allCases) { Text(verbatim: $0.ownName).tag($0.rawValue) }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
             Spacer()
             Button { page = 1 } label: {
                 Text("Weiter").frame(maxWidth: .infinity)

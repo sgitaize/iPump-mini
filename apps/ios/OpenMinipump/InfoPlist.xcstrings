@@ -16,6 +16,30 @@
             "state" : "translated",
             "value" : "iPump-mini"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini"
+          }
         }
       }
     },
@@ -32,6 +56,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPump-mini connects to your MiniMed pump via Bluetooth and reads its values (read-only)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini подключается к вашей помпе MiniMed по Bluetooth и считывает значения (только чтение)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini se conecta por Bluetooth a tu bomba MiniMed y lee sus valores (solo lectura)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini si collega tramite Bluetooth al tuo microinfusore MiniMed e ne legge i valori (sola lettura)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini maakt via bluetooth verbinding met je MiniMed-pomp en leest waarden uit (alleen lezen)."
           }
         }
       }
@@ -50,6 +98,30 @@
             "state" : "translated",
             "value" : "Optional: the local API can be shared on Wi-Fi."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При желании локальный API можно открыть для доступа по Wi-Fi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional: la API local se puede compartir por wifi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo: l'API locale può essere condivisa tramite Wi-Fi."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel: de lokale API kan via wifi worden gedeeld."
+          }
         }
       }
     },
@@ -67,6 +139,30 @@
             "state" : "translated",
             "value" : "Optional: iPump-mini writes glucose values, insulin (bolus) and carbohydrates to Apple Health. Nothing is read from Health."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При желании iPump-mini записывает глюкозу, инсулин (болюс) и углеводы в Apple Health. Из Health ничего не считывается."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional: iPump-mini escribe valores de glucosa, insulina (bolo) e hidratos de carbono en Apple Health. No se lee nada de Health."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo: iPump-mini scrive valori di glucosio, insulina (bolo) e carboidrati in Apple Health. Da Health non viene letto nulla."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel: iPump-mini schrijft glucosewaarden, insuline (bolus) en koolhydraten naar Apple Health. Er wordt niets uit Health gelezen."
+          }
         }
       }
     },
@@ -83,6 +179,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPump-mini does not read any data from Apple Health. The app only asks for permission to write (glucose, bolus, carbohydrates) when you turn on Health in the settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini не считывает данные из Apple Health. Приложение запрашивает только разрешение на запись (глюкоза, болюс, углеводы), если вы включите Health в настройках."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini no lee datos de Apple Health. La app solo pide permiso para escribir (glucosa, bolo, hidratos de carbono) cuando activas Health en los ajustes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini non legge dati da Apple Health. L'app chiede solo il permesso di scrivere (glucosio, bolo, carboidrati) quando attivi Health nelle impostazioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPump-mini leest geen gegevens uit Apple Health. De app vraagt alleen toestemming om te schrijven (glucose, bolus, koolhydraten) als je Health aanzet in de instellingen."
           }
         }
       }

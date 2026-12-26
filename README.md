@@ -27,7 +27,7 @@
 - **Alarms:** urgent low, low, high, rapid changes, pump alerts, “no data”, with snooze and presets.
 - **Widgets** for the Home and Lock Screen, **Live Activity / Dynamic Island**.
 - **Nightscout upload** (optional) and a **local Nightscout-compatible API** on port 17580 (incl. `/pebble`).
-- **German and English**, light/dark, mg/dL or mmol/L, your own target range.
+- **German, English, Spanish, Italian, Dutch and Russian** (Android: German, English, Russian), light/dark, mg/dL or mmol/L, your own target range.
 - **First-run setup** with terms of use, a checklist and an in-app guide.
 - **Android app** (beta, not yet tested with a pump): [docs/en/android.md](docs/en/android.md).
 

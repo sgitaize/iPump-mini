@@ -1,6 +1,8 @@
 # Aufgabenliste
 
 ## ▶ Aktueller Stand (15.10.2026, Nachmittag) – hier weitermachen
+- **26.12.2026 – Sprachen** (Branch `feat/languages`, baut auf `feat/insights` auf, nur lokal, nur iPhone): Russisch, Spanisch, Italienisch, Niederländisch. Russische Begriffe soweit passend aus der Android-Übersetzung (PR #5), Menünamen von iOS aus dem System übernommen.
+  - Offen: Muttersprachler prüfen lassen, vor allem Alarmtexte und Nutzungsbedingungen. Android hat Spanisch, Italienisch und Niederländisch noch nicht. App-Store-Texte gibt es nur auf Deutsch und Englisch.
 - **26.12.2026 – Einblicke, Meldungen, Designs** (Branch `feat/insights`, nur lokal, nur iPhone, **nichts davon an der Pumpe getestet**):
   - Fertig: „< 50“/„> 400“ mit Alarm, Batterie-Schätzung aus dem eigenen Verlauf, Statistik, Pumpenmeldungen mit Unterart, Erinnerungen mit Ruhezeit, Essen-Hinweis, 30-Minuten-Prognose, Schalter je Funktion, neues Einstellungsmenü, fünf Designs, Englisch.
   - An der Pumpe prüfen: Status 0x09/0x0A bei Werten außerhalb des Messbereichs, Zusatzdaten der Meldungen, Batteriewechsel-Erkennung, Essen-Hinweis im Alltag, Erinnerungen.

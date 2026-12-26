@@ -30,7 +30,7 @@ targets:
         PRODUCT_NAME: OpenMinipump
         CODE_SIGN_ENTITLEMENTS: $(OMP_APP_ENTITLEMENTS)
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "8"
+        CURRENT_PROJECT_VERSION: "9"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
@@ -44,7 +44,7 @@ targets:
       properties:
         CFBundleDisplayName: iPump-mini
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, ru, es, it, nl]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         ITSAppUsesNonExemptEncryption: false
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -85,13 +85,13 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "8"
+        CURRENT_PROJECT_VERSION: "9"
     info:
       path: Widgets/Info.plist
       properties:
         CFBundleDisplayName: iPump-mini
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, ru, es, it, nl]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         OMPAppGroup: group.$(OMP_BUNDLE_ID)

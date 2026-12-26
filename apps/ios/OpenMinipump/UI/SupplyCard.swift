@@ -8,8 +8,12 @@ enum SupplyFormat {
     static func day(_ date: Date, minutes: Bool = false) -> String {
         let f = DateFormatter()
         f.locale = L10n.locale
-        f.setLocalizedDateFormatFromTemplate(minutes ? "EEEjmm" : "EEEj")
-        return f.string(from: date)
+        // German ("Do., 06 Uhr") and English ("Thu, 6 AM") mark a bare hour as a time. In the other
+        // languages it would read like a day of the month ("jue, 6"), so they get "6:00".
+        let bareHour = !minutes && (L10n.language == .de || L10n.language == .en)
+        f.setLocalizedDateFormatFromTemplate(bareHour ? "EEEj" : "EEEjmm")
+        let hour = Calendar.current.dateInterval(of: .hour, for: date)?.start ?? date
+        return f.string(from: minutes ? date : hour)
     }
 
     /// "± 3 h" style half width of the range.

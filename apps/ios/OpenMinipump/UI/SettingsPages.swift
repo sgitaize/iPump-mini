@@ -162,9 +162,7 @@ struct AppearanceSettingsView: View {
             }
             Section {
                 Picker("Sprache", selection: $language) {
-                    Text("Wie System").tag(AppLanguage.system.rawValue)
-                    Text("Deutsch").tag(AppLanguage.de.rawValue)
-                    Text("English").tag(AppLanguage.en.rawValue)
+                    ForEach(AppLanguage.allCases) { Text(verbatim: $0.ownName).tag($0.rawValue) }
                 }
                 Picker("Einheit", selection: $unit) {
                     ForEach(GlucoseUnit.allCases) { Text($0.label).tag($0.rawValue) }

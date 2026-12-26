@@ -27,7 +27,7 @@
 - **Alarme:** dringend niedrig, niedrig, hoch, schnelle Änderungen, Pumpenmeldungen, „keine Daten“, mit Stummschalten und Voreinstellungen.
 - **Widgets** für Home- und Sperrbildschirm, **Live-Aktivität / Dynamic Island**.
 - **Nightscout-Upload** (optional) und **lokale Nightscout-kompatible API** auf Port 17580 (inkl. `/pebble`).
-- **Deutsch und Englisch**, hell/dunkel, mg/dL oder mmol/L, eigener Zielbereich.
+- **Deutsch, Englisch, Spanisch, Italienisch, Niederländisch und Russisch** (Android: Deutsch, Englisch, Russisch), hell/dunkel, mg/dL oder mmol/L, eigener Zielbereich.
 - **Ersteinrichtung** mit Nutzungsbedingungen, Checkliste und Anleitung in der App.
 - **Android-App** (Beta, noch ohne Hardwaretest): [docs/de/android.md](docs/de/android.md).
 

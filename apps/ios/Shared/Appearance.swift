@@ -4,8 +4,41 @@
 import SwiftUI
 
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case system, de, en
+    case system, de, en, es, it, nl, ru
     var id: String { rawValue }
+
+    /// The language's own name; not translated, so that it can always be found again.
+    var ownName: String {
+        switch self {
+        case .system: L10n.tr("Wie System")
+        case .de: "Deutsch"
+        case .en: "English"
+        case .es: "Español"
+        case .it: "Italiano"
+        case .nl: "Nederlands"
+        case .ru: "Русский"
+        }
+    }
+
+    var localeIdentifier: String {
+        switch self {
+        case .system, .en: "en_US"
+        case .de: "de_DE"
+        case .es: "es_ES"
+        case .it: "it_IT"
+        case .nl: "nl_NL"
+        case .ru: "ru_RU"
+        }
+    }
+
+    /// The first language in the device's order that the app offers, otherwise English.
+    static func resolve(_ preferred: [String]) -> AppLanguage {
+        for lang in preferred {
+            let code = lang.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map { $0.lowercased() } ?? ""
+            if let match = AppLanguage(rawValue: code), match != .system { return match }
+        }
+        return .en
+    }
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
@@ -108,22 +141,12 @@ enum Prefs {
 /// environment set at the root; strings built in code use `L10n.tr`.
 /// German is the development language: the keys are the German texts.
 enum L10n {
-    /// "de" or "en". "system" follows the device: German if it is the first preferred
-    /// language among de/en, otherwise English.
-    static var code: String {
-        switch Prefs.language {
-        case .de: return "de"
-        case .en: return "en"
-        case .system:
-            for lang in Locale.preferredLanguages {
-                if lang.hasPrefix("de") { return "de" }
-                if lang.hasPrefix("en") { return "en" }
-            }
-            return "en"
-        }
+    /// Never `.system`: that follows the device, see `AppLanguage.resolve`.
+    static var language: AppLanguage {
+        Prefs.language == .system ? .resolve(Locale.preferredLanguages) : Prefs.language
     }
-
-    static var locale: Locale { Locale(identifier: code == "de" ? "de_DE" : "en_US") }
+    static var code: String { language.rawValue }
+    static var locale: Locale { Locale(identifier: language.localeIdentifier) }
 
     private static var cache: (String, Bundle?)?
     private static var bundle: Bundle? {
