@@ -1,0 +1,8 @@
+• Apple Watch: value and graph on your wrist, also as a complication on your watch face
+• CarPlay: the value now comes with a small graph
+• Report for your doctor's appointment: statistics and daily pattern as a PDF you can share
+• Weekly review: how your last seven days went, with an optional reminder on Sunday
+• 30-minute forecast and “Missed meal”: both are off by default. They are estimates and can be very wrong. Never use them to decide about insulin, food or treating a low.
+• Under “Features” you choose what the app shows you
+• New languages: Russian, Spanish, Italian and Dutch
+• Fixed: the time of a value was sometimes a few seconds in the future

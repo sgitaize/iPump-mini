@@ -6,20 +6,33 @@ import SwiftUI
 private struct FeatureToggle: View {
     let title: LocalizedStringKey
     let text: LocalizedStringKey
+    /// Estimates can mislead: switching them on needs an explicit confirmation.
+    var warning: (title: LocalizedStringKey, text: LocalizedStringKey)?
     @AppStorage private var isOn: Bool
+    @State private var asks = false
 
-    init(_ feature: Feature, _ title: LocalizedStringKey, _ text: LocalizedStringKey) {
+    init(_ feature: Feature, _ title: LocalizedStringKey, _ text: LocalizedStringKey,
+         warning: (title: LocalizedStringKey, text: LocalizedStringKey)? = nil) {
         self.title = title
         self.text = text
+        self.warning = warning
         _isOn = AppStorage(wrappedValue: feature.isOnByDefault, feature.key)
     }
 
     var body: some View {
-        Toggle(isOn: $isOn) {
+        Toggle(isOn: Binding(get: { isOn }, set: { on in
+            if on, warning != nil { asks = true } else { isOn = on }
+        })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).ink()
                 Text(text).font(.caption).foregroundStyle(.secondary)
             }
+        }
+        .alert(warning?.title ?? title, isPresented: $asks) {
+            Button("Verstanden, einschalten") { isOn = true }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            if let warning { Text(warning.text) }
         }
     }
 }
@@ -103,7 +116,8 @@ struct FeaturesView: View {
                 Text("Auf der Seite Ausblick")
             }
             Section {
-                FeatureToggle(.mealHint, "Essen vergessen", "Meldet sich, wenn dein Wert wie nach dem Essen steigt, aber keine Kohlenhydrate eingegeben sind.")
+                FeatureToggle(.mealHint, "Essen vergessen", "Meldet sich, wenn dein Wert wie nach dem Essen steigt, aber keine Kohlenhydrate eingegeben sind.",
+                              warning: ("„Essen vergessen“ einschalten?", "Der Hinweis ist eine Schätzung. Er kann falsch sein oder ganz ausbleiben. Gib nie Insulin ab, nur weil er kommt. Sieh immer erst auf deiner Pumpe nach, was wirklich eingegeben ist, und miss im Zweifel deinen Blutzucker. Die App ist kein Medizinprodukt."))
                 if mealHint {
                     Picker("Empfindlichkeit", selection: $sensitivity) {
                         Text("Niedrig").tag(MealSensitivity.low.rawValue)
@@ -127,11 +141,12 @@ struct FeaturesView: View {
                 Text("Bericht und Apple Watch")
             }
             Section {
-                FeatureToggle(.forecast, "30-Minuten-Prognose", "Zeigt im Verlauf gestrichelt, wo dein Wert in 30 Minuten etwa sein wird. Löst keine Alarme aus.")
+                FeatureToggle(.forecast, "30-Minuten-Prognose", "Zeigt im Verlauf gestrichelt, wo dein Wert in 30 Minuten etwa sein wird. Löst keine Alarme aus.",
+                              warning: ("Prognose einschalten?", "Die Prognose ist eine Schätzung und kann deutlich falsch sein. Sie weiß zum Beispiel nichts von Sport oder von Essen, das du nicht eingegeben hast. Entscheide damit nie über Insulin, Essen oder die Behandlung einer Unterzuckerung. Maßgeblich ist immer deine Pumpe, im Zweifel miss deinen Blutzucker. Die App ist kein Medizinprodukt."))
             } header: {
                 Text("Vorschau")
             } footer: {
-                Text("Kein Medizinprodukt. Nicht für Therapieentscheidungen nutzen.")
+                Text("Die Prognose ist eine Schätzung und kann deutlich falsch sein. Entscheide damit nie über Insulin oder Essen. Kein Medizinprodukt.")
             }
         }
         .navigationTitle("Funktionen")

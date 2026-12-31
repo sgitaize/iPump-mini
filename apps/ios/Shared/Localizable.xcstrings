@@ -153,12 +153,6 @@
             "value" : "%@ to %@"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ – %@"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -175,6 +169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ t/m %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
           }
         }
       }
@@ -433,12 +433,6 @@
             "value" : "%d %% in range"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d %% в целевом диапазоне"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d %% binnen streefbereik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d %% в целевом диапазоне"
           }
         }
       }
@@ -608,12 +608,6 @@
             "value" : "%d g carbs"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Углеводы: %d г"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -630,6 +624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d g koolhydraten"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Углеводы: %d г"
           }
         }
       }
@@ -853,12 +853,6 @@
             "value" : "%d min"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d мин"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d мин"
           }
         }
       }
@@ -958,12 +958,6 @@
             "value" : "%d days"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d дн."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -980,6 +974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d dagen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d дн."
           }
         }
       }
@@ -2011,6 +2011,40 @@
         }
       }
     },
+    "Abbrechen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        }
+      }
+    },
     "Abends" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2996,12 +3030,6 @@
             "value" : "Current sensor glucose with trend; the wide one with a graph."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Текущее значение сенсора с трендом, в широком формате с графиком."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3018,6 +3046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actuele sensorwaarde met trend, in breed formaat met grafiek."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущее значение сенсора с трендом, в широком формате с графиком."
           }
         }
       }
@@ -3477,12 +3511,6 @@
             "value" : "As a PDF for your doctor's appointment"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В формате PDF для приёма у врача"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3499,6 +3527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als pdf voor je afspraak bij de arts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В формате PDF для приёма у врача"
           }
         }
       }
@@ -4093,12 +4127,6 @@
             "value" : "Apple Watch"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Watch"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4112,6 +4140,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
@@ -4402,12 +4436,6 @@
             "value" : "from the mean"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по среднему значению"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4424,6 +4452,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "uit het gemiddelde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по среднему значению"
           }
         }
       }
@@ -5127,12 +5161,6 @@
             "value" : "Report"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отчёт"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5150,6 +5178,12 @@
             "state" : "translated",
             "value" : "Rapport"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт"
+          }
         }
       }
     },
@@ -5159,12 +5193,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create report"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создать отчёт"
           }
         },
         "es" : {
@@ -5184,6 +5212,12 @@
             "state" : "translated",
             "value" : "Rapport maken"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать отчёт"
+          }
         }
       }
     },
@@ -5193,12 +5227,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report for the doctor's appointment"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отчёт для приёма у врача"
           }
         },
         "es" : {
@@ -5218,6 +5246,12 @@
             "state" : "translated",
             "value" : "Rapport voor de arts"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт для приёма у врача"
+          }
         }
       }
     },
@@ -5227,12 +5261,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report and Apple Watch"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отчёт и Apple Watch"
           }
         },
         "es" : {
@@ -5252,6 +5280,12 @@
             "state" : "translated",
             "value" : "Rapport en Apple Watch"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт и Apple Watch"
+          }
         }
       }
     },
@@ -5262,12 +5296,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Best day: %@ with %d %%"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лучший день: %@, %d %%"
           }
         },
         "es" : {
@@ -5286,6 +5314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beste dag: %@ met %d %%"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лучший день: %@, %d %%"
           }
         }
       }
@@ -5816,12 +5850,6 @@
             "value" : "CarPlay"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CarPlay"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5835,6 +5863,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "CarPlay"
@@ -6357,37 +6391,37 @@
         }
       }
     },
-    "Dein Wert ist in 30 Minuten um %@ %@ gestiegen, auf %@ %@. In der Pumpe sind keine Kohlenhydrate eingegeben." : {
+    "Dein Wert ist in 30 Minuten um %@ %@ gestiegen, auf %@ %@. In der Pumpe sind keine Kohlenhydrate eingegeben. Das ist nur eine Schätzung. Gib deshalb kein Insulin ab, ohne auf deiner Pumpe nachzusehen." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your value rose by %@ %@ in 30 minutes, to %@ %@. No carbs have been entered in the pump."
+            "value" : "Your value rose by %@ %@ in 30 minutes, to %@ %@. No carbs have been entered in the pump. This is only an estimate. Do not take insulin because of it without checking your pump."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu glucosa ha subido %@ %@ en 30 minutos, hasta %@ %@. No hay hidratos de carbono introducidos en la bomba."
+            "value" : "Tu glucosa ha subido %@ %@ en 30 minutos, hasta %@ %@. No hay hidratos de carbono introducidos en la bomba. Es solo una estimación. No te pongas insulina por este aviso sin comprobarlo antes en la bomba."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In 30 minuti il tuo glucosio è salito di %@ %@, fino a %@ %@. Nel microinfusore non sono inseriti carboidrati."
+            "value" : "In 30 minuti il tuo glucosio è salito di %@ %@, fino a %@ %@. Nel microinfusore non sono inseriti carboidrati. È solo una stima. Non somministrare insulina per questo avviso senza prima controllare il microinfusore."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je waarde is in 30 minuten %@ %@ gestegen, naar %@ %@. In de pomp zijn geen koolhydraten ingevoerd."
+            "value" : "Je waarde is in 30 minuten %@ %@ gestegen, naar %@ %@. In de pomp zijn geen koolhydraten ingevoerd. Dit is maar een schatting. Dien hierom geen insuline toe zonder eerst op je pomp te kijken."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За 30 минут глюкоза выросла на %@ %@, до %@ %@. Углеводы в помпу не введены."
+            "value" : "За 30 минут глюкоза выросла на %@ %@, до %@ %@. Углеводы в помпу не введены. Это только оценка. Не вводите из-за неё инсулин, не проверив помпу."
           }
         }
       }
@@ -6398,12 +6432,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваша неделя"
           }
         },
         "es" : {
@@ -6422,6 +6450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je week"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша неделя"
           }
         }
       }
@@ -6468,12 +6502,6 @@
             "value" : "The report is made on your iPhone. It is not uploaded anywhere; you decide who gets it."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отчёт создаётся на вашем iPhone. Он никуда не загружается, вы сами решаете, кому его передать."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6490,6 +6518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het rapport wordt op je iPhone gemaakt. Het wordt nergens geüpload; jij bepaalt aan wie je het geeft."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт создаётся на вашем iPhone. Он никуда не загружается, вы сами решаете, кому его передать."
           }
         }
       }
@@ -6558,6 +6592,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подсказку о забытой еде и прогноз на 30 минут разработали Pal Marci и Morten Fyhn Amundsen (Apache-2.0). Для этого приложения они перенесены на Swift и адаптированы."
+          }
+        }
+      }
+    },
+    "Der Hinweis ist eine Schätzung. Er kann falsch sein oder ganz ausbleiben. Gib nie Insulin ab, nur weil er kommt. Sieh immer erst auf deiner Pumpe nach, was wirklich eingegeben ist, und miss im Zweifel deinen Blutzucker. Die App ist kein Medizinprodukt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This hint is an estimate. It can be wrong or not appear at all. Never take insulin just because you see it. Always check on your pump first what has really been entered, and measure your blood glucose if in doubt. The app is not a medical device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aviso es una estimación. Puede ser erróneo o no aparecer. Nunca te pongas insulina solo porque aparezca. Comprueba siempre primero en la bomba qué se ha introducido realmente y, en caso de duda, mide tu glucosa en sangre. La app no es un producto sanitario."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’avviso è una stima. Può essere sbagliato o non comparire affatto. Non somministrare mai insulina solo perché lo vedi. Controlla sempre prima sul microinfusore che cosa è stato davvero inserito e, nel dubbio, misura la glicemia. L’app non è un dispositivo medico."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De melding is een schatting. Ze kan onjuist zijn of helemaal uitblijven. Dien nooit insuline toe alleen omdat je de melding ziet. Kijk altijd eerst op je pomp wat er echt is ingevoerd en meet bij twijfel je bloedglucose. De app is geen medisch hulpmiddel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это уведомление — только оценка. Оно может быть ошибочным или вообще не появиться. Никогда не вводите инсулин только потому, что оно пришло. Всегда сначала проверьте на помпе, что действительно введено, а при сомнениях измерьте глюкозу крови. Приложение не является медицинским изделием."
           }
         }
       }
@@ -6673,12 +6741,6 @@
             "value" : "The Apple Watch display is switched off in iPump-mini on the iPhone."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показ на Apple Watch выключен в iPump-mini на iPhone."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6695,6 +6757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De weergave op de Apple Watch is in iPump-mini op de iPhone uitgeschakeld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показ на Apple Watch выключен в iPump-mini на iPhone."
           }
         }
       }
@@ -6879,12 +6947,6 @@
             "value" : "The app only has values since %@. It now keeps them for 90 days, so the report will become more complete over time."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В приложении есть значения только с %@. Теперь оно хранит их 90 дней, поэтому со временем отчёт станет полнее."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6901,6 +6963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De app heeft pas waarden sinds %@. Ze worden nu 90 dagen bewaard, dus het rapport wordt na verloop van tijd vollediger."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В приложении есть значения только с %@. Теперь оно хранит их 90 дней, поэтому со временем отчёт станет полнее."
           }
         }
       }
@@ -7118,12 +7186,6 @@
             "value" : "The last 7 days compared with the week before"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последние 7 дней в сравнении с предыдущей неделей"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7140,6 +7202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De laatste 7 dagen vergeleken met de week ervoor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние 7 дней в сравнении с предыдущей неделей"
           }
         }
       }
@@ -7186,12 +7254,6 @@
             "value" : "The line shows the typical course. Half of the values at that time of day are inside the area."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Линия показывает средний ход глюкозы. В закрашенную область попадает половина значений в это время суток."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7208,6 +7270,80 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De lijn toont het gemiddelde verloop. In het gekleurde vlak ligt de helft van de waarden op dat tijdstip."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Линия показывает средний ход глюкозы. В закрашенную область попадает половина значений в это время суток."
+          }
+        }
+      }
+    },
+    "Die Prognose ist eine Schätzung und kann deutlich falsch sein. Entscheide damit nie über Insulin oder Essen. Kein Medizinprodukt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The forecast is an estimate and can be very wrong. Never use it to decide about insulin or food. Not a medical device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La previsión es una estimación y puede equivocarse mucho. Nunca decidas con ella sobre insulina o comida. No es un producto sanitario."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La previsione è una stima e può essere molto sbagliata. Non usarla mai per decidere su insulina o cibo. Non è un dispositivo medico."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voorspelling is een schatting en kan er flink naast zitten. Beslis er nooit mee over insuline of eten. Geen medisch hulpmiddel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз — это оценка, и он может быть сильно ошибочным. Никогда не принимайте по нему решений об инсулине или еде. Не медицинское изделие."
+          }
+        }
+      }
+    },
+    "Die Prognose ist eine Schätzung und kann deutlich falsch sein. Sie weiß zum Beispiel nichts von Sport oder von Essen, das du nicht eingegeben hast. Entscheide damit nie über Insulin, Essen oder die Behandlung einer Unterzuckerung. Maßgeblich ist immer deine Pumpe, im Zweifel miss deinen Blutzucker. Die App ist kein Medizinprodukt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The forecast is an estimate and can be very wrong. For example, it knows nothing about exercise or about food you have not entered. Never use it to decide about insulin, food or treating a low. Your pump is always authoritative. If in doubt, measure your blood glucose. The app is not a medical device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La previsión es una estimación y puede equivocarse mucho. Por ejemplo, no sabe nada del ejercicio ni de la comida que no has introducido. Nunca decidas con ella sobre insulina, comida o el tratamiento de una hipoglucemia. Lo que cuenta es siempre tu bomba; en caso de duda, mide tu glucosa en sangre. La app no es un producto sanitario."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La previsione è una stima e può essere molto sbagliata. Per esempio non sa nulla dell’attività fisica o del cibo che non hai inserito. Non usarla mai per decidere su insulina, cibo o sul trattamento di un’ipoglicemia. Fa sempre fede il tuo microinfusore; nel dubbio misura la glicemia. L’app non è un dispositivo medico."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voorspelling is een schatting en kan er flink naast zitten. Ze weet bijvoorbeeld niets van sport of van eten dat je niet hebt ingevoerd. Beslis er nooit mee over insuline, eten of de behandeling van een hypo. Je pomp is altijd leidend; meet bij twijfel je bloedglucose. De app is geen medisch hulpmiddel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз — это оценка, и он может быть сильно ошибочным. Например, он ничего не знает о физической нагрузке и о еде, которую вы не ввели. Никогда не принимайте по нему решений об инсулине, еде или лечении гипогликемии. Главным всегда остаётся помпа; при сомнениях измерьте глюкозу крови. Приложение не является медицинским изделием."
           }
         }
       }
@@ -7875,12 +8011,6 @@
             "value" : "You were in range %d %% of the time; last week it was %d %%."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вы были в целевом диапазоне %d %% времени, на прошлой неделе — %d %%."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7898,6 +8028,12 @@
             "state" : "translated",
             "value" : "Je zat %d %% van de tijd binnen het streefbereik, vorige week was dat %d %%."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы были в целевом диапазоне %d %% времени, на прошлой неделе — %d %%."
+          }
         }
       }
     },
@@ -7908,12 +8044,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You were in range %d %% of the time."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вы были в целевом диапазоне %d %% времени."
           }
         },
         "es" : {
@@ -7932,6 +8062,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je zat %d %% van de tijd binnen het streefbereik."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы были в целевом диапазоне %d %% времени."
           }
         }
       }
@@ -8047,12 +8183,6 @@
             "value" : "A low counts when the value stays below the limit for at least 15 minutes. Days with a dash are missing too many values."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Низкий эпизод засчитывается, если значение ниже границы не менее 15 минут. В днях с прочерком не хватает слишком многих значений."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8070,6 +8200,12 @@
             "state" : "translated",
             "value" : "Een lage periode telt als de waarde minstens 15 minuten onder de grens ligt. Op dagen met een streepje ontbreken te veel waarden."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Низкий эпизод засчитывается, если значение ниже границы не менее 15 минут. В днях с прочерком не хватает слишком многих значений."
+          }
         }
       }
     },
@@ -8079,12 +8215,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A low counts when the value stays below the limit for at least 15 minutes. The GMI does not replace a lab value."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Низкий эпизод засчитывается, если значение ниже границы не менее 15 минут. GMI не заменяет лабораторный анализ."
           }
         },
         "es" : {
@@ -8103,6 +8233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een lage periode telt als de waarde minstens 15 minuten onder de grens ligt. De GMI vervangt geen laboratoriumwaarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Низкий эпизод засчитывается, если значение ниже границы не менее 15 минут. GMI не заменяет лабораторный анализ."
           }
         }
       }
@@ -8253,12 +8389,6 @@
             "value" : "One notification a week: how long you were in range and how it was the week before."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одно уведомление в неделю: сколько времени вы были в целевом диапазоне и как было на неделе до этого."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8275,6 +8405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eén melding per week: hoe lang je binnen het streefbereik zat en hoe dat de week ervoor was."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно уведомление в неделю: сколько времени вы были в целевом диапазоне и как было на неделе до этого."
           }
         }
       }
@@ -8732,12 +8868,6 @@
             "value" : "Turns your values into a one-page PDF. You find it in the statistics."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создаёт из ваших значений одну страницу в формате PDF. Отчёт находится в разделе «Статистика»."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8755,6 +8885,12 @@
             "state" : "translated",
             "value" : "Maakt van je waarden één pagina als pdf. Je vindt het bij Statistiek."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаёт из ваших значений одну страницу в формате PDF. Отчёт находится в разделе «Статистика»."
+          }
         }
       }
     },
@@ -8764,12 +8900,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Created with iPump-mini on %@. Not a medical device, not a therapy recommendation."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создано в iPump-mini (%@). Не медицинское изделие, не рекомендация по лечению."
           }
         },
         "es" : {
@@ -8788,6 +8918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gemaakt met iPump-mini op %@. Geen medisch hulpmiddel, geen behandeladvies."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создано в iPump-mini (%@). Не медицинское изделие, не рекомендация по лечению."
           }
         }
       }
@@ -9211,7 +9347,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Functions"
+            "value" : "Features"
           }
         },
         "es" : {
@@ -9317,12 +9453,6 @@
             "value" : "There are too few values for the week before. You will see the comparison from next week."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За предыдущую неделю слишком мало значений. Сравнение появится со следующей недели."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9339,6 +9469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er zijn te weinig waarden van de week ervoor. De vergelijking zie je vanaf volgende week."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За предыдущую неделю слишком мало значений. Сравнение появится со следующей недели."
           }
         }
       }
@@ -9835,12 +9971,6 @@
             "value" : "Glucose with graph"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Глюкоза с графиком"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9857,6 +9987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glucose met grafiek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глюкоза с графиком"
           }
         }
       }
@@ -9939,12 +10075,6 @@
             "value" : "Glucose report"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отчёт о глюкозе"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9961,6 +10091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glucoserapport"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт о глюкозе"
           }
         }
       }
@@ -10591,12 +10727,6 @@
             "value" : "In the car the Live Activity appears by itself (from iOS 26). For the widget, open General › CarPlay in the iPhone settings, choose your car and add “Glucose with graph”."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В машине «Эфир активности» появляется сам (начиная с iOS 26). Чтобы добавить виджет, откройте в настройках iPhone Основные › CarPlay, выберите свою машину и добавьте «Глюкоза с графиком»."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10613,6 +10743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In de auto verschijnt de live activiteit vanzelf (vanaf iOS 26). Voor de widget open je in de iPhone-instellingen Algemeen › CarPlay, kies je je auto en voeg je ‘Glucose met grafiek’ toe."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В машине «Эфир активности» появляется сам (начиная с iOS 26). Чтобы добавить виджет, откройте в настройках iPhone Основные › CarPlay, выберите свою машину и добавьте «Глюкоза с графиком»."
           }
         }
       }
@@ -10727,12 +10863,6 @@
             "value" : "In range"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В целевом диапазоне"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10749,6 +10879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Binnen streefbereik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В целевом диапазоне"
           }
         }
       }
@@ -11001,12 +11137,6 @@
             "value" : "Total"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всего"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11024,6 +11154,12 @@
             "state" : "translated",
             "value" : "Totaal"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всего"
+          }
         }
       }
     },
@@ -11033,12 +11169,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install iPump-mini in the Watch app on your iPhone. You can then also put the value on your watch face. The watch gets its values from the iPhone, so the iPhone has to be nearby. A crossed-out value is older than 15 minutes."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Установите iPump-mini в приложении Watch на iPhone. После этого значение можно добавить и на циферблат. Часы получают значения от iPhone, поэтому он должен быть рядом. Зачёркнутое значение старше 15 минут."
           }
         },
         "es" : {
@@ -11057,6 +11187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installeer iPump-mini in de Watch-app op je iPhone. Daarna kun je de waarde ook op je wijzerplaat zetten. Het horloge krijgt de waarden van de iPhone, die dus in de buurt moet zijn. Een doorgestreepte waarde is ouder dan 15 minuten."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установите iPump-mini в приложении Watch на iPhone. После этого значение можно добавить и на циферблат. Часы получают значения от iPhone, поэтому он должен быть рядом. Зачёркнутое значение старше 15 минут."
           }
         }
       }
@@ -11893,6 +12029,7 @@
       }
     },
     "Kein Medizinprodukt. Nicht für Therapieentscheidungen nutzen." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12451,12 +12588,6 @@
             "value" : "Small, with a large graph. Good for CarPlay."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Маленький, с крупным графиком. Подходит для CarPlay."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12473,6 +12604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klein, met een grote grafiek. Geschikt voor CarPlay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маленький, с крупным графиком. Подходит для CarPlay."
           }
         }
       }
@@ -13413,12 +13550,6 @@
             "value" : "Longest low"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Самый долгий эпизод"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13435,6 +13566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langste lage periode"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самый долгий эпизод"
           }
         }
       }
@@ -14723,12 +14860,6 @@
             "value" : "At night (midnight to 6 am)"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ночью (с 0 до 6 ч)"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14746,6 +14877,12 @@
             "state" : "translated",
             "value" : "'s Nachts (0 tot 6 uur)"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночью (с 0 до 6 ч)"
+          }
         }
       }
     },
@@ -14755,12 +14892,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name (optional)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Имя (необязательно)"
           }
         },
         "es" : {
@@ -14779,6 +14910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naam (optioneel)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя (необязательно)"
           }
         }
       }
@@ -15068,12 +15205,6 @@
             "value" : "Lowest value"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Самое низкое значение"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15090,6 +15221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laagste waarde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самое низкое значение"
           }
         }
       }
@@ -15448,12 +15585,6 @@
             "value" : "No values yet. Open iPump-mini once on the iPhone."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Значений пока нет. Откройте iPump-mini один раз на iPhone."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15470,6 +15601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nog geen waarden. Open iPump-mini één keer op de iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значений пока нет. Откройте iPump-mini один раз на iPhone."
           }
         }
       }
@@ -16161,6 +16298,40 @@
         }
       }
     },
+    "Prognose einschalten?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on the forecast?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Activar la previsión?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivare la previsione?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorspelling inschakelen?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить прогноз?"
+          }
+        }
+      }
+    },
     "Protokoll" : {
       "localizations" : {
         "en" : {
@@ -16272,12 +16443,6 @@
             "value" : "Percent of the time in range"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Процент времени в целевом диапазоне"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16294,6 +16459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Percentage van de tijd binnen het streefbereik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Процент времени в целевом диапазоне"
           }
         }
       }
@@ -19948,12 +20119,6 @@
             "value" : "Day"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "День"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19971,6 +20136,12 @@
             "state" : "translated",
             "value" : "Dag"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День"
+          }
         }
       }
     },
@@ -19980,12 +20151,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day by day"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По дням"
           }
         },
         "es" : {
@@ -20005,6 +20170,12 @@
             "state" : "translated",
             "value" : "Dag voor dag"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По дням"
+          }
         }
       }
     },
@@ -20014,12 +20185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "During the day"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Днём"
           }
         },
         "es" : {
@@ -20039,6 +20204,12 @@
             "state" : "translated",
             "value" : "Overdag"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Днём"
+          }
         }
       }
     },
@@ -20048,12 +20219,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share, print or save"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поделиться, распечатать или сохранить"
           }
         },
         "es" : {
@@ -20072,6 +20237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deel, print of bewaar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться, распечатать или сохранить"
           }
         }
       }
@@ -20258,12 +20429,6 @@
             "value" : "Lows below %@"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эпизоды ниже %@"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20281,6 +20446,12 @@
             "state" : "translated",
             "value" : "Lage periodes onder %@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эпизоды ниже %@"
+          }
         }
       }
     },
@@ -20291,12 +20462,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap here to see your week."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нажмите, чтобы посмотреть свою неделю."
           }
         },
         "es" : {
@@ -20315,6 +20480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik hier om je week te bekijken."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите, чтобы посмотреть свою неделю."
           }
         }
       }
@@ -20465,12 +20636,6 @@
             "value" : "Time"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Время"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20487,6 +20652,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tijd"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время"
           }
         }
       }
@@ -21265,12 +21436,6 @@
             "value" : "Comparison"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сравнение"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21287,6 +21452,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vergelijking"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнение"
           }
         }
       }
@@ -21355,6 +21526,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Версия"
+          }
+        }
+      }
+    },
+    "Verstanden, einschalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I understand, turn on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendido, activar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho capito, attiva"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begrepen, inschakelen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Понятно, включить"
           }
         }
       }
@@ -21575,12 +21780,6 @@
             "value" : "%d min ago"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d мин назад"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21597,6 +21796,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d min geleden"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d мин назад"
           }
         }
       }
@@ -21645,12 +21850,6 @@
             "value" : "%d h ago"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d ч назад"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21667,6 +21866,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d u geleden"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d ч назад"
           }
         }
       }
@@ -21850,12 +22055,6 @@
             "value" : "Preview of the report"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Предпросмотр отчёта"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21872,6 +22071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voorvertoning van het rapport"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предпросмотр отчёта"
           }
         }
       }
@@ -22265,12 +22470,6 @@
             "value" : "Values are only available since %@."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Значения есть только с этой даты: %@"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22287,6 +22486,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er zijn pas waarden sinds %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значения есть только с этой даты: %@"
           }
         }
       }
@@ -22574,12 +22779,6 @@
             "value" : "Week before: %@"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Неделей ранее: %@"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22597,6 +22796,12 @@
             "state" : "translated",
             "value" : "Week ervoor: %@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неделей ранее: %@"
+          }
         }
       }
     },
@@ -22607,12 +22812,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week before: %d"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Неделей ранее: %d"
           }
         },
         "es" : {
@@ -22632,6 +22831,12 @@
             "state" : "translated",
             "value" : "Week ervoor: %d"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неделей ранее: %d"
+          }
         }
       }
     },
@@ -22642,12 +22847,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week before: %d %%"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Неделей ранее: %d %%"
           }
         },
         "es" : {
@@ -22667,6 +22866,12 @@
             "state" : "translated",
             "value" : "Week ervoor: %d %%"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неделей ранее: %d %%"
+          }
         }
       }
     },
@@ -22676,12 +22881,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekly review"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обзор недели"
           }
         },
         "es" : {
@@ -22701,6 +22900,12 @@
             "state" : "translated",
             "value" : "Weekoverzicht"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обзор недели"
+          }
         }
       }
     },
@@ -22710,12 +22915,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows the value and the graph on your Apple Watch. You install the app in the Watch app on your iPhone."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показывает значение и график на Apple Watch. Приложение устанавливается через приложение Watch на iPhone."
           }
         },
         "es" : {
@@ -22734,6 +22933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toont de waarde en de grafiek op je Apple Watch. De app installeer je via de Watch-app op je iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает значение и график на Apple Watch. Приложение устанавливается через приложение Watch на iPhone."
           }
         }
       }
@@ -23645,6 +23850,40 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "„Essen vergessen“ einschalten?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on “Missed meal”?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Activar «Comida olvidada»?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivare “Pasto dimenticato”?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘Eten vergeten’ inschakelen?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить «Забытая еда»?"
+          }
+        }
+      }
     },
     "„Test-Alarm senden“ antippen, iPhone sperren und prüfen, ob der Alarm mit Ton erscheint – am besten auch mit aktivem Fokus." : {
       "localizations" : {

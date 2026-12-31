@@ -93,3 +93,23 @@ final class SettingsUITests: XCTestCase {
         }
     }
 }
+
+/// The two estimates only turn on after their warning was confirmed.
+final class EstimateWarningUITests: XCTestCase {
+    func testForecastNeedsConfirmation() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData", "-screen", "features", "-feature.forecast", "NO"]
+        app.launch()
+        let toggle = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "30-Minuten-Prognose")).firstMatch
+        XCTAssertTrue(app.navigationBars["Funktionen"].waitForExistence(timeout: 10))
+        for _ in 0..<6 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
+        XCTAssertTrue(toggle.isHittable)
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(app.alerts["Prognose einschalten?"].waitForExistence(timeout: 3))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        app.alerts.buttons["Abbrechen"].tap()
+        XCTAssertEqual(toggle.value as? String, "0", "cancelling must leave it off")
+    }
+}

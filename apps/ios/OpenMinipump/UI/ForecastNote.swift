@@ -36,7 +36,8 @@ struct ForecastNote: View {
             } else if scored {
                 Text("Nach etwa einem Tag siehst du hier, wie genau die Prognose ist.").font(.caption).foregroundStyle(.secondary)
             }
-            Text("Kein Medizinprodukt. Nicht für Therapieentscheidungen nutzen.").font(.caption2).foregroundStyle(.secondary)
+            Label("Die Prognose ist eine Schätzung und kann deutlich falsch sein. Entscheide damit nie über Insulin oder Essen. Kein Medizinprodukt.", systemImage: "exclamationmark.triangle.fill")
+                .font(.caption).foregroundStyle(.orange)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)

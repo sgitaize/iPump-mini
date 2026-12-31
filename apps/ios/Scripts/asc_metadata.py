@@ -19,7 +19,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 META = ROOT / "docs/store/metadata"
 STORE = ROOT / "docs/store"
 API = "https://api.appstoreconnect.apple.com/v1"
-DISPLAY_TYPE = "APP_IPHONE_67"   # 6.7"/6.9" iPhone screenshots (1320 x 2868 accepted)
+# Display type → file pattern: 6.7"/6.9" iPhone (1320 x 2868) and Apple Watch Ultra (422 x 514)
+DISPLAY_TYPES = {"APP_IPHONE_67": "[0-9]*.png", "APP_WATCH_ULTRA": "watch-*.png"}
 
 
 def load_ids():
@@ -114,18 +115,18 @@ def main():
 
     if not with_screens:
         return
-    for m in locales:
+    for m, (display_type, pattern) in ((m, d) for m in locales for d in DISPLAY_TYPES.items()):
         lid = vlocs[m["locale"]]
         sets = call("GET", f"/appStoreVersionLocalizations/{lid}/appScreenshotSets")["data"]
-        sset = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == DISPLAY_TYPE), None)
+        sset = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == display_type), None)
         if sset:   # replace existing screenshots
             for shot in call("GET", f"/appScreenshotSets/{sset['id']}/appScreenshots")["data"]:
                 call("DELETE", f"/appScreenshots/{shot['id']}")
         else:
             sset = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets",
-                        "attributes": {"screenshotDisplayType": DISPLAY_TYPE},
+                        "attributes": {"screenshotDisplayType": display_type},
                         "relationships": {"appStoreVersionLocalization": rel("appStoreVersionLocalizations", lid)}}})["data"]
-        for f in sorted((STORE / m["screenshots"]).glob("*.png")):
+        for f in sorted((STORE / m["screenshots"]).glob(pattern)):
             data = f.read_bytes()
             shot = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots",
                         "attributes": {"fileName": f.name, "fileSize": len(data)},

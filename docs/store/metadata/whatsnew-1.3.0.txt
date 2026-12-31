@@ -1,0 +1,8 @@
+• Apple Watch: Wert und Verlauf auf der Uhr, auch als Komplikation auf dem Zifferblatt
+• CarPlay: Der Wert erscheint jetzt mit einem kleinen Verlauf
+• Bericht für den Arzttermin: Statistik und Tagesverlauf als PDF zum Teilen
+• Wochenrückblick: Wie deine letzten sieben Tage waren, auf Wunsch mit einer Erinnerung am Sonntag
+• Prognose für 30 Minuten und „Essen vergessen“: beides ist ab Werk aus. Es sind Schätzungen, die deutlich falsch sein können. Entscheide damit nie über Insulin, Essen oder die Behandlung einer Unterzuckerung.
+• Unter „Funktionen“ schaltest du ein und aus, was die App dir zeigt
+• Neue Sprachen: Russisch, Spanisch, Italienisch und Niederländisch
+• Behoben: Manchmal lag die Zeit eines Werts ein paar Sekunden in der Zukunft

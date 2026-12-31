@@ -3,7 +3,7 @@
 
     python3 Scripts/asc_submit.py <version> <build> [--submit]
 
-- legt die App-Store-Version an (falls nötig), Veröffentlichung manuell
+- legt die App-Store-Version an (falls nötig), Veröffentlichung automatisch nach der Freigabe
 - setzt „Neu in dieser Version“ aus docs/store/metadata/whatsnew-<version>.txt (de-DE)
 - wartet, bis der Build verarbeitet ist, und ordnet ihn zu
 - mit --submit: Käufe im Status READY_TO_SUBMIT mit einreichen, Version zur Prüfung schicken
@@ -41,7 +41,7 @@ versions = call("GET", f"v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&lim
 v = next((x for x in versions if x["attributes"]["versionString"] == VERSION), None)
 if not v:
     v = call("POST", "v1/appStoreVersions", {"data": {"type": "appStoreVersions",
-             "attributes": {"platform": "IOS", "versionString": VERSION, "releaseType": "MANUAL"},
+             "attributes": {"platform": "IOS", "versionString": VERSION, "releaseType": "AFTER_APPROVAL"},
              "relationships": {"app": rel("apps", APP)}}})["data"]
     print("Version angelegt", VERSION)
 vid = v["id"]
