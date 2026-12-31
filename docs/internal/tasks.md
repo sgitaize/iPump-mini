@@ -1,13 +1,19 @@
 # Aufgabenliste
 
 ## ▶ Aktueller Stand (15.10.2026, Nachmittag) – hier weitermachen
+- **31.12.2026 – Android 1.0.0-beta.7 (8): Funktionen von iOS 1.3.0 übernommen, NICHT an einer Pumpe getestet:**
+  - Neu: zweite Startseite (Ausblick), Statistik, Wochenrückblick, Arztbericht als PDF, Pumpenmeldungen, Erinnerungen, Vorrat/Batterie/Muster, 30-Minuten-Vorschau und Essen-Hinweis (beide aus), Schalter je Funktion, neues Einstellungsmenü, fünf Designs, Spanisch/Italienisch/Niederländisch. Texte über `Scripts/android_l10n.py` aus dem iOS-Katalog.
+  - Die Pumpenhistorie wird nach dem Update einmal neu eingelesen (`HISTORY_VERSION` 3), Behandlungen bleiben. Allowlist unverändert.
+  - Auf dem Emulator (Android 15) mit der signierten APK geprüft: Update über Beta 6, Neustart, Demo, Bericht teilen, Sprachwechsel. Dabei gefunden und behoben: App hielt sich ohne Daten für gekoppelt (schon in Beta 6), Schalter sprangen erst nach erneutem Öffnen um, gemischte Sprachen (Handy mit Deutsch und Englisch, Wechsel im Hintergrund).
+  - Ohne Gegenstück: CarPlay, Apple Watch, Live-Aktivität, Siri, Apple Health.
+  - Offen: Test mit Pumpe und Handy (#1), Muttersprachler, Google Play (Simon: vorerst nur GitHub).
 - **26.12.2026 – Bericht, Wochenrückblick, Apple Watch, CarPlay** (Branch `feat/languages`, nur lokal, nur iPhone, Build 10):
   - Fertig: PDF-Bericht (14/30/90 Tage), Wochenrückblick mit Mitteilung (Standard aus), Watch-App + Komplikationen (`Watch/`, `WatchWidgets/`), CarPlay-Live-Aktivität und Widget „Glukose mit Verlauf“, alle Texte in sechs Sprachen.
   - Speicher: `GlucoseArchive` hält 92 Tage in eigener Datei (höchstens zweimal am Tag geschrieben). Der `DataStore` bleibt bei 14 Tagen. Volle 90 Tage gibt es also erst ab etwa Mitte März 2027.
   - Behoben: „in 12 Sekunden“ im CarPlay. Die Pumpenuhr geht manchmal vor, siehe `Date.notInFuture`.
   - Am Gerät prüfen: CarPlay im Auto (Größe, Lesbarkeit, Widget), echte Uhr: wie oft die Komplikationen neue Werte bekommen (`transferCurrentComplicationUserInfo` ist bei WidgetKit-Komplikationen nicht zugesichert, Rückfall ist der Hintergrund-Abruf alle 15 min), Mitteilung am Sonntag.
   - AltStore-Paket: die Pipeline entfernt die Watch-App (AltStore kann sie nicht signieren).
-  - Android hat davon nichts.
+  - Android: seit 1.0.0-beta.7 (31.12.2026) auch dort, außer Apple Watch und CarPlay.
 - **26.12.2026 – Sprachen** (Branch `feat/languages`, baut auf `feat/insights` auf, nur lokal, nur iPhone): Russisch, Spanisch, Italienisch, Niederländisch. Russische Begriffe soweit passend aus der Android-Übersetzung (PR #5), Menünamen von iOS aus dem System übernommen.
   - Offen: Muttersprachler prüfen lassen, vor allem Alarmtexte und Nutzungsbedingungen. Android hat Spanisch, Italienisch und Niederländisch noch nicht. App-Store-Texte gibt es nur auf Deutsch und Englisch.
 - **26.12.2026 – Einblicke, Meldungen, Designs** (Branch `feat/insights`, nur lokal, nur iPhone, **nichts davon an der Pumpe getestet**):

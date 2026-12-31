@@ -34,12 +34,12 @@ class GlucoseWidget : AppWidgetProvider() {
             val model = OpenMinipumpApp.model(context)
             val v = RemoteViews(context.packageName, R.layout.widget_glucose)
             v.setOnClickPendingIntent(R.id.widget_root, AlarmEngine.openApp(context))
-            val r = model.store.latest
+            val r = model.displayed
             val age = r?.let { Duration.between(it.date, Instant.now()).toMinutes() }
             if (r == null || age == null || age >= 60) {
                 v.setTextViewText(R.id.widget_value, "–")
                 v.setTextViewText(R.id.widget_arrow, "")
-                v.setTextViewText(R.id.widget_detail, context.getString(R.string.no_data))
+                v.setTextViewText(R.id.widget_detail, OpenMinipumpApp.string(R.string.no_data))
                 v.setInt(R.id.widget_value, "setPaintFlags", Paint.ANTI_ALIAS_FLAG)
                 v.setTextColor(R.id.widget_value, context.getColor(R.color.widget_text))
                 return v
@@ -58,7 +58,7 @@ class GlucoseWidget : AppWidgetProvider() {
                 Paint.ANTI_ALIAS_FLAG or (if (stale) Paint.STRIKE_THRU_TEXT_FLAG else 0))
             v.setTextViewText(R.id.widget_arrow, if (stale) "" else Units.arrow(r.trendMgdlPerMin))
             v.setTextColor(R.id.widget_arrow, color)
-            val ageText = if (age < 1) context.getString(R.string.just_now) else context.getString(R.string.minutes_ago, age.toInt())
+            val ageText = if (age < 1) OpenMinipumpApp.string(R.string.just_now) else OpenMinipumpApp.string(R.string.minutes_ago, age.toInt())
             v.setTextViewText(R.id.widget_detail, "${Units.label(mmol)} · $ageText")
             return v
         }

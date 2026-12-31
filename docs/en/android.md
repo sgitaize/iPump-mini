@@ -6,6 +6,9 @@ The Android version lives in `apps/android/` (Kotlin, Jetpack Compose). The prot
 
 > **Status:** builds, all tests pass, the UI runs in demo mode. **Not yet tested against a real pump.** See the German page for the first hardware test and the open questions.
 
+## Features
+Same as on the iPhone: live values, pump history, graph, alarms, Nightscout upload and local API, statistics, weekly review, PDF report for the doctor's appointment, list of pump messages, supply and pump battery estimates, patterns, reminders with quiet hours, five designs and six languages. The 30-minute preview and the hint about a forgotten meal are estimates and off by default; the preview never triggers an alarm. Each of these can be switched on and off in Settings › Features.
+
 ## Build
 ```sh
 cd apps/android
@@ -26,4 +29,6 @@ Reference it from the gitignored `apps/android/keystore.properties` (`storeFile`
 ## Differences from iOS
 - A foreground service with a permanent notification keeps the app reachable for the pump; the notification shows the current value. The local API therefore answers at any time.
 - **Home screen widget** “Glucose” (value, trend, age), but no lock screen widgets and no Live Activity. The permanent notification takes over that role.
+- No Apple Watch, CarPlay, Siri or Apple Health, and no replacement for them yet.
+- Reminders may arrive a few minutes late because Android delays them to save power.
 - Language is chosen in the app's Android settings (Android 13+).

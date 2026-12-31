@@ -54,6 +54,7 @@ import de.sgitaize.minimedkit.HistoryTimeline
 import de.sgitaize.minimedkit.InsulinOnBoard
 import de.sgitaize.minimedkit.KeyDatabase
 import de.sgitaize.minimedkit.PolicyDecision
+import de.sgitaize.minimedkit.PumpMessage
 import de.sgitaize.minimedkit.PumpStatus
 import de.sgitaize.minimedkit.PumpUuid
 import de.sgitaize.minimedkit.ReadOnlyPolicy
@@ -95,6 +96,8 @@ class PumpLink(
     private val onData: () -> Unit,
     /** New history data was merged; argument is the oldest newly added sensor value. */
     private val onHistory: (Instant?) -> Unit,
+    /** A refresh cycle ended with a complete pump history: values, insulin and carbs are up to date. */
+    private val onCycle: () -> Unit,
 ) {
     sealed class Phase {
         object BluetoothOff : Phase()
@@ -189,6 +192,7 @@ class PumpLink(
         val op = current
         op?.let { log.warn("Zeitüberschreitung: $it") }
         if (op != null && op !is Operation.Read) unansweredRequests++
+        if (op is Operation.HistoryLast || op is Operation.HistoryRange) historyRun = HistoryRun.FAILED
         if (unansweredRequests >= 3 && recoverDeadSession()) return@Runnable
         nextOperation()
     }
@@ -196,6 +200,8 @@ class PumpLink(
     // Pump history (IDD RACP): records collected during one sync run.
     private val historyBuffer = mutableListOf<HistoryRecord>()
     private var historyNewestSeq: Long? = null
+    private enum class HistoryRun { NONE, RUNNING, FAILED }
+    private var historyRun = HistoryRun.NONE
     private var lastHistorySync: Instant = Instant.EPOCH
 
     // Android allows one outstanding GATT operation; commands are queued here.
@@ -617,6 +623,7 @@ class PumpLink(
         sensorRunHours = null
         historyBuffer.clear()
         historyNewestSeq = null
+        historyRun = HistoryRun.NONE
         gattQueue.clear()
         gattBusy = false
         main.removeCallbacks(gattTimeout)
@@ -819,9 +826,7 @@ class PumpLink(
         operations.add(Operation.CgmLastRecord)
         // Pump history (boluses, carbs, BG, auto basal, sensor values) every ~5 min.
         if (Duration.between(lastHistorySync, Instant.now()).toMinutes() >= 4) {
-            lastHistorySync = Instant.now()
-            historyBuffer.clear()
-            operations.add(Operation.HistoryLast)
+            beginHistory()
         }
         nextOperation()
     }
@@ -839,30 +844,46 @@ class PumpLink(
             prefs.historyRefDate = value?.date
         }
 
+    private fun beginHistory() {
+        lastHistorySync = Instant.now()
+        historyBuffer.clear()
+        historyNewestSeq = null
+        historyRun = HistoryRun.RUNNING
+        operations.add(Operation.HistoryLast)
+    }
+
     /** Queues a history read right away (e.g. a pump alert changed), unless one is running. */
     private fun requestHistoryNow() {
         if (!serialVerified) return
         fun isHistory(op: Operation?) = op is Operation.HistoryLast || op is Operation.HistoryRange
         if (isHistory(current) || operations.any(::isHistory)) return
-        lastHistorySync = Instant.now()
-        historyBuffer.clear()
-        operations.add(Operation.HistoryLast)
+        beginHistory()
         if (current == null) nextOperation()
     }
 
     /** Bump to re-read the pump history once (e.g. after improving the classification). */
     fun migrateHistoryIfNeeded() {
-        if (prefs.historyVersion >= HISTORY_VERSION) return
+        val version = prefs.historyVersion
+        if (version >= HISTORY_VERSION) return
         prefs.historyVersion = HISTORY_VERSION
         prefs.historyLastSeq = null
         historyReference = null
-        store.resetTreatments()
-        prefs.nsLastTreatment = 0
+        if (version < 2) { // 2: bolus classification, stored treatments are wrong
+            store.resetTreatments()
+            prefs.nsLastTreatment = 0
+        }
+        // 3: messages of the pump are kept; everything known stays (deduplicated), except basal
+        // rates that SmartGuard never delivered.
+        store.resetBasalRates()
+        log.add("History wird neu eingelesen")
     }
 
     /** After "last record" told us the newest sequence number: queue the missing ranges. */
     private fun queueHistoryRanges() {
-        val newest = historyNewestSeq ?: return
+        val newest = historyNewestSeq ?: run {
+            historyRun = HistoryRun.FAILED
+            return
+        }
         val last = prefs.historyLastSeq
         if (last != null && last >= newest) return
         val lower = if (newest > HISTORY_INITIAL_WINDOW) newest - HISTORY_INITIAL_WINDOW else 0
@@ -896,8 +917,9 @@ class PumpLink(
         }
         for (e in events) {
             val ev = e.event
-            if (ev is HistoryEvent.Annunciation) alarms.pumpAlarm(ev.id, ev.type, ev.status, e.date)
+            if (ev is HistoryEvent.Annunciation) alarms.pumpAlarm(ev.id, ev.type, ev.status, e.date, ev.aux)
         }
+        store.addMessages(events.mapNotNull(PumpMessage::of))
         val newTreatments = store.addTreatments(treatments)
         val newReadings = store.merge(sgv)
         log.add(
@@ -922,6 +944,9 @@ class PumpLink(
         }
         // Queue drained (also after a timed-out history range): process collected history.
         if (historyBuffer.isNotEmpty()) processHistory()
+        val run = historyRun
+        historyRun = HistoryRun.NONE
+        if (run == HistoryRun.RUNNING && historyReference != null) onCycle()
         // Run a refresh that was requested while busy.
         if (refreshPending) scheduleRefresh()
     }
@@ -1036,7 +1061,10 @@ class PumpLink(
                 IDD_SERVICE -> {
                     // IDS RACP response: 0F 0F <request opcode> <code>; F0 = success, 06 = no records.
                     val ok = plain.size >= 4 && plain[3].toInt() and 0xFF == 0xF0
-                    if (!ok) log.warn("History-RACP-Antwort ${plain.toHex()}")
+                    if (!ok) {
+                        log.warn("History-RACP-Antwort ${plain.toHex()}")
+                        historyRun = HistoryRun.FAILED
+                    }
                     when (current) {
                         is Operation.HistoryLast -> {
                             queueHistoryRanges()
@@ -1075,7 +1103,7 @@ class PumpLink(
             IDD_STATUS -> {
                 val s = runCatching { PumpStatus.parse(plain) }.getOrNull()
                 if (s != null) {
-                    store.update { it.copy(status = s) }
+                    store.setStatus(s)
                     alarms.sensorStatus(s)
                     onData()
                 } else {
@@ -1085,7 +1113,7 @@ class PumpLink(
             }
 
             PumpUuid.BATTERY_LEVEL -> {
-                plain.firstOrNull()?.let { b -> store.update { it.copy(pumpBatteryPercent = b.toInt() and 0xFF) } }
+                plain.firstOrNull()?.let { b -> store.setPumpBattery(b.toInt() and 0xFF) }
                 finish { it is Operation.Read && it.characteristic == PumpUuid.BATTERY_LEVEL }
             }
 
@@ -1433,7 +1461,7 @@ class PumpLink(
         private const val HISTORY_CHUNK = 200L
         /** First sync: about three days of history (~700 records per day). */
         private const val HISTORY_INITIAL_WINDOW = 2_000L
-        private const val HISTORY_VERSION = 2
+        private const val HISTORY_VERSION = 3
 
         private val IDD_SERVICE = PumpUuid.normalize(PumpUuid.IDD_SERVICE)
         private val IDD_STATUS = PumpUuid.normalize(PumpUuid.IDD_STATUS)

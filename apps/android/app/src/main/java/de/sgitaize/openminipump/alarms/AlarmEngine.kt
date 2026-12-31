@@ -16,13 +16,23 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import de.sgitaize.minimedkit.GlucoseReading
+import de.sgitaize.minimedkit.MealDetector
 import de.sgitaize.minimedkit.PumpAlarmCategory
 import de.sgitaize.minimedkit.PumpAlarms
+import de.sgitaize.minimedkit.PumpMessage
 import de.sgitaize.minimedkit.PumpStatus
+import de.sgitaize.minimedkit.Treatment
 import de.sgitaize.openminipump.EventLog
+import de.sgitaize.openminipump.Feature
 import de.sgitaize.openminipump.L10n
 import de.sgitaize.openminipump.OpenMinipumpApp
+import de.sgitaize.openminipump.OutOfRange
+import de.sgitaize.openminipump.Prefs
+import de.sgitaize.openminipump.PumpMessageText
 import de.sgitaize.openminipump.R
+import de.sgitaize.openminipump.Units
+import de.sgitaize.openminipump.isOn
+import de.sgitaize.openminipump.mealSensitivity
 import de.sgitaize.openminipump.ui.MainActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -112,7 +122,7 @@ data class AlarmConfig(
     }
 }
 
-class AlarmEngine(private val context: Context, private val log: EventLog) {
+class AlarmEngine(private val context: Context, private val log: EventLog, private val prefs: Prefs) {
     private val sp = context.getSharedPreferences("alarms", Context.MODE_PRIVATE)
 
     private val _config = MutableStateFlow(AlarmConfig.fromJson(sp.getString("alarmConfig", "") ?: "") ?: AlarmConfig.preset(AlarmConfig.Preset.STANDARD))
@@ -171,9 +181,41 @@ class AlarmEngine(private val context: Context, private val log: EventLog) {
         }
     }
 
+    /**
+     * The pump reports "below / above range" instead of a number. Called with every status, so the
+     * alarm repeats like the one for a number. [reading] carries the marker value ([OutOfRange]).
+     */
+    fun outOfRange(reading: GlucoseReading, now: Instant = Instant.now()) {
+        if (!enabled || Duration.between(reading.date, now).toMinutes() >= 10) return
+        val below = reading.mgdl == OutOfRange.BELOW
+        val kinds = if (below) listOf(GlucoseAlarmKind.URGENT_LOW, GlucoseAlarmKind.LOW) else listOf(GlucoseAlarmKind.HIGH)
+        for (kind in GlucoseAlarmKind.entries) if (kind !in kinds) clear(kind.name)
+        val c = _config.value
+        val kind = kinds.firstOrNull { c.glucose[it]?.enabled == true } ?: return
+        val limit = Units.format(if (below) 50 else 400, prefs.unitMmol) + " " + Units.label(prefs.unitMmol)
+        fire(kind.name, context.getString(kind.titleRes),
+            if (below) L10n.tr("Unter %s. Die Pumpe zeigt keinen genauen Wert.", limit) else L10n.tr("Über %s. Die Pumpe zeigt keinen genauen Wert.", limit),
+            urgent = below, ignoresMute = kind == GlucoseAlarmKind.URGENT_LOW, repeatMinutes = c.glucose.getValue(kind).repeatMinutes, now = now)
+    }
+
+    // MARK: Meal
+
+    /** Hint that a meal may be missing in the pump. Never names a dose. */
+    fun checkMeal(readings: List<GlucoseReading>, treatments: List<Treatment>, now: Instant = Instant.now()) {
+        if (!enabled || !prefs.isOn(Feature.MEAL_HINT)) return
+        val last = sp.getLong("fired.$MEAL_KEY", 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
+        val hint = MealDetector.check(readings, treatments, prefs.mealSensitivity, last, now) ?: return
+        log.add("Mahlzeit vermutet (%.0f %%)".format(hint.percent))
+        val unit = Units.label(prefs.unitMmol)
+        fire(MEAL_KEY, L10n.tr("Mahlzeit nicht eingegeben?"),
+            L10n.tr("Dein Wert ist in 30 Minuten um %s %s gestiegen, auf %s %s. In der Pumpe sind keine Kohlenhydrate eingegeben. Das ist nur eine Schätzung. Gib deshalb kein Insulin ab, ohne auf deiner Pumpe nachzusehen.",
+                Units.format(hint.rise, prefs.unitMmol), unit, Units.format(hint.mgdl, prefs.unitMmol), unit),
+            urgent = false, ignoresMute = false, repeatMinutes = (MealDetector.PAUSE_SECONDS / 60).toInt(), now = now)
+    }
+
     // MARK: Pump
 
-    fun pumpAlarm(id: Int, type: Int, status: Int, date: Instant, now: Instant = Instant.now()) {
+    fun pumpAlarm(id: Int, type: Int, status: Int, date: Instant, aux: List<Int> = emptyList(), now: Instant = Instant.now()) {
         log.add("Alarm-Eintrag der Pumpe: id $id, Typ 0x%04X, Status 0x%02X, %s".format(type, status, time(date)))
         val seen = sp.getString("seenPump", "")!!.split(",").filter { it.isNotEmpty() }
         if (status != 0x33 || Duration.between(date, now).toMinutes() >= 30 || id.toString() in seen) return
@@ -181,8 +223,10 @@ class AlarmEngine(private val context: Context, private val log: EventLog) {
         val info = PumpAlarms.info(type)
         log.add("Pumpenmeldung: ${info.title} (${info.category})")
         if (!enabled || _config.value.pump[info.category] != true) return
+        val message = PumpMessage(0, date, PumpMessage.Source.ALERT, type, id, status, aux = aux)
         fire("pump.$id", context.getString(R.string.alarm_pump_title, L10n.tr(info.title)),
-            context.getString(R.string.alarm_pump_body, time(date)), urgent = info.urgent, ignoresMute = info.urgent, repeatMinutes = 0, now = now)
+            listOfNotNull(PumpMessageText.explanation(message, prefs.unitMmol), context.getString(R.string.alarm_pump_body, time(date)),
+                PumpMessageText.code(message)).joinToString(" "), urgent = info.urgent, ignoresMute = info.urgent, repeatMinutes = 0, now = now)
     }
 
     // MARK: Sensor
@@ -200,6 +244,8 @@ class AlarmEngine(private val context: Context, private val log: EventLog) {
         log.add("Sensorstatus: $text")
         clear("sensor")
         if (status.sensorOk || _config.value.pump[PumpAlarmCategory.SENSOR] != true) return
+        // Below / above range is a glucose alarm, not a sensor problem.
+        if (prefs.isOn(Feature.OUT_OF_RANGE) && OutOfRange.marker(status.sensorMessageState) != null) return
         val updating = status.sensorMessageState == 0x02
         fire("sensor", context.getString(R.string.sensor_title, L10n.tr(text)),
             context.getString(if (updating) R.string.sensor_updating_body else R.string.sensor_problem_body),
@@ -277,7 +323,7 @@ class AlarmEngine(private val context: Context, private val log: EventLog) {
     }
 
     /** Info notifications without snooze (no data, Pebble, app reminders). */
-    fun remind(id: String, title: String, body: String) {
+    fun remind(id: String, title: String, body: String, tap: PendingIntent = openApp(context)) {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -287,7 +333,7 @@ class AlarmEngine(private val context: Context, private val log: EventLog) {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
-            .setContentIntent(openApp(context))
+            .setContentIntent(tap)
             .build()
         NotificationManagerCompat.from(context).notify(id.hashCode(), n)
     }
@@ -298,6 +344,7 @@ class AlarmEngine(private val context: Context, private val log: EventLog) {
         const val CHANNEL_URGENT = "alarms_urgent"
         const val CHANNEL_ALARMS = "alarms"
         const val CHANNEL_REMINDERS = "reminders"
+        private const val MEAL_KEY = "meal"
 
         /** German source text of the sensor state (localised with L10n.tr). */
         fun sensorText(status: PumpStatus): String = when {
@@ -306,10 +353,12 @@ class AlarmEngine(private val context: Context, private val log: EventLog) {
             else -> status.sensorMessage
         }
 
-        fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
+        /** [week]: open the weekly review that ends at this time. */
+        fun openApp(context: Context, week: Instant? = null): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (week != null) intent.putExtra(MainActivity.EXTRA_WEEK, week.toEpochMilli())
+            return PendingIntent.getActivity(context, if (week != null) 1 else 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
 
         private fun time(date: Instant): String =
             DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(date)

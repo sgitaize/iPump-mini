@@ -42,7 +42,7 @@ data class Treatment(
     val id: Long,
     val date: Instant,
     val kind: Kind,
-    /** Units (bolus, auto basal), grams (carbs), mg/dL (BG, calibration), U/h (basal). */
+    /** Units (bolus, auto basal), grams (carbs), mg/dL (BG, calibration), U/h (basal; 0 while SmartGuard delivers it as micro boluses). */
     val value: Double?,
 ) {
     /** Kinds of treatments derived from the pump history. */
@@ -84,7 +84,8 @@ data class Treatment(
             is HistoryEvent.Meal -> if (ev.grams > 0) Treatment(e.sequence, e.date, Kind.CARBS, ev.grams) else null
             is HistoryEvent.BgReading -> Treatment(e.sequence, e.date, Kind.BG_CHECK, ev.mgdl)
             is HistoryEvent.Calibration -> if (ev.accepted) Treatment(e.sequence, e.date, Kind.CALIBRATION, ev.mgdl) else null
-            is HistoryEvent.BasalRateChanged -> Treatment(e.sequence, e.date, Kind.BASAL_CHANGE, ev.newUnitsPerHour)
+            is HistoryEvent.BasalRateChanged -> 
+                Treatment(e.sequence, e.date, Kind.BASAL_CHANGE, if (ev.byAlgorithm) 0.0 else ev.newUnitsPerHour)
             is HistoryEvent.DeliveryStopped -> Treatment(e.sequence, e.date, Kind.SUSPEND, null)
             is HistoryEvent.DeliveryRestarted -> Treatment(e.sequence, e.date, Kind.RESUME, null)
             else -> null

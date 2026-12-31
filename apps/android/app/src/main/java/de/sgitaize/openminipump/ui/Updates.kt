@@ -101,7 +101,12 @@ object Updates {
         return when {
             pa == null && pb != null -> true
             pa != null && pb == null -> false
-            pa != null && pb != null -> pa > pb
+            pa != null && pb != null -> {
+                // "beta.10" is newer than "beta.9"
+                fun number(p: String) = p.substringAfterLast('.', "").toIntOrNull() ?: 0
+                val (wa, wb) = pa.substringBeforeLast('.') to pb.substringBeforeLast('.')
+                if (wa != wb) wa > wb else number(pa) > number(pb)
+            }
             else -> false
         }
     }

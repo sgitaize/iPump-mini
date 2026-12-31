@@ -27,11 +27,11 @@
 - **Alarme:** dringend niedrig, niedrig, hoch, schnelle Änderungen, Pumpenmeldungen, „keine Daten“, mit Stummschalten und Voreinstellungen.
 - **Widgets** für Home- und Sperrbildschirm, **Live-Aktivität / Dynamic Island**, **CarPlay** mit großem Verlauf (iOS 26).
 - **Apple Watch:** App und Komplikationen mit Wert, Trend und Verlauf. Die Uhr bekommt die Werte vom iPhone.
-- **Statistik**, **Wochenrückblick** und ein **Bericht als PDF** für den Arzttermin (14, 30 oder 90 Tage), alles auf dem iPhone berechnet.
+- **Statistik**, **Wochenrückblick** und ein **Bericht als PDF** für den Arzttermin (14, 30 oder 90 Tage), alles auf dem Handy berechnet.
 - **Nightscout-Upload** (optional) und **lokale Nightscout-kompatible API** auf Port 17580 (inkl. `/pebble`).
-- **Deutsch, Englisch, Spanisch, Italienisch, Niederländisch und Russisch** (Android: Deutsch, Englisch, Russisch), hell/dunkel, mg/dL oder mmol/L, eigener Zielbereich.
+- **Deutsch, Englisch, Spanisch, Italienisch, Niederländisch und Russisch**, hell/dunkel, mg/dL oder mmol/L, eigener Zielbereich.
 - **Ersteinrichtung** mit Nutzungsbedingungen, Checkliste und Anleitung in der App.
-- **Android-App** (Beta, noch ohne Hardwaretest): [docs/de/android.md](docs/de/android.md).
+- **Android-App** (Beta, noch ohne Hardwaretest) mit denselben Funktionen, außer Apple Watch, CarPlay, Live-Aktivität, Siri und Apple Health: [docs/de/android.md](docs/de/android.md).
 
 ## Nur lesend – technisch erzwungen
 Die App sendet keine Befehle, die Therapie, Einstellungen oder Zustand der Pumpe verändern. Jeder Schreibzugriff läuft über eine einzige Funktion und eine Allowlist von Abfragen ([`ReadOnlyPolicy.swift`](core/MiniMedKit/Sources/MiniMedKit/Safety/ReadOnlyPolicy.swift)); alles andere wird blockiert und protokolliert. Insulin abgeben oder Alarme quittieren kann sie nicht.
@@ -40,7 +40,7 @@ Die App sendet keine Befehle, die Therapie, Einstellungen oder Zustand der Pumpe
 | | |
 |---|---|
 | **iPhone** | [App Store](https://apps.apple.com/de/app/ipump-mini/id6823150975) |
-| **Android (Beta)** | [APK über GitHub](https://github.com/sgitaize/iPump-mini/releases/download/android-v1.0.0-beta.6/ipump-mini.apk) – noch nicht mit einer echten Pumpe getestet; die App meldet neue Versionen selbst; Play-Store-Version folgt. Details: [docs/de/android.md](docs/de/android.md) |
+| **Android (Beta)** | [APK über GitHub](https://github.com/sgitaize/iPump-mini/releases/download/android-v1.0.0-beta.7/ipump-mini.apk) – noch nicht mit einer echten Pumpe getestet; die App meldet neue Versionen selbst; Play-Store-Version folgt. Details: [docs/de/android.md](docs/de/android.md) |
 | **Selbst bauen** | Mac, Xcode und kostenlose Apple-ID: [docs/de/selbst-bauen.md](docs/de/selbst-bauen.md) |
 
 Danach den [ersten Schritten](docs/de/erste-schritte.md) folgen: Nutzungsbedingungen, Schlüsseldatenbank laden, Mitteilungen erlauben, Pumpe koppeln.
@@ -78,7 +78,7 @@ Mehr: [Dokumentation](docs/README.md) · [API](docs/de/api.md) · [Arbeitsnotize
 - Getestet mit einer 780G (Firmware 6.23W) und Simplera Sync.
 
 ## Status & nächste Schritte
-- **Live:** iOS 1.0.1 im App Store, 1.1.0 in der Prüfung · Android-Beta 1.0.0 als APK
+- **Live:** iOS 1.2.0 im App Store, 1.3.0 in der Prüfung · Android 1.0.0-beta.7 als APK
 - **Als Nächstes:** Hardwaretest der Android-App ([#1](https://github.com/sgitaize/iPump-mini/issues/1)), Feinschliff der Oberfläche ([#2](https://github.com/sgitaize/iPump-mini/issues/2)), Play Store
 - Ideen und Fehler gerne als [Issue](https://github.com/sgitaize/iPump-mini/issues).
 

@@ -10,11 +10,20 @@ Die Android-Version liegt in `apps/android/` (Kotlin, Jetpack Compose). Das Prot
 - Live-Werte, Pumpenstatus, Pumpenhistorie (Boli, Autokorrekturen, Auto-Basal, KH, BZ, Pausen), Graph mit Insulin-Band
 - Alarme (Glukose, Pumpenmeldungen, Sensor, „keine Daten“) mit Stummschalten aus der Mitteilung heraus
 - Nightscout-Upload, lokale Nightscout-kompatible API auf Port 17580 inklusive `/pebble` und Statusseite
-- Deutsch und Englisch, hell/dunkel, mg/dL oder mmol/L, Demo-Modus, Ersteinrichtung mit Nutzungsbedingungen
+- Statistik, Wochenrückblick (auf Wunsch mit Erinnerung) und Bericht als PDF für den Arzttermin (14, 30 oder 90 Tage)
+- Liste der Pumpenmeldungen aus den letzten 30 Tagen
+- Vorrat und Batterie der Pumpe mit einer Schätzung, wie lange sie noch reichen, und Hinweise auf wiederkehrende Muster
+- Erinnerungen mit Ruhezeit
+- 30-Minuten-Vorschau und Hinweis auf vergessenes Essen. Beides sind Schätzungen, beides ist am Anfang aus. Die Vorschau löst nie einen Alarm aus.
+- Jede dieser Funktionen lässt sich unter Einstellungen › Funktionen einzeln ein- und ausschalten
+- Fünf Designs, hell/dunkel, mg/dL oder mmol/L, Demo-Modus, Ersteinrichtung mit Nutzungsbedingungen
+- Deutsch, Englisch, Spanisch, Italienisch, Niederländisch und Russisch
 
 **Unterschiede zu iOS:**
 - Ein **Vordergrunddienst** mit dauerhafter Mitteilung hält die App im Hintergrund am Leben. Die Mitteilung zeigt den aktuellen Wert, ähnlich der Live-Aktivität. Die lokale API antwortet deshalb jederzeit, nicht nur kurz nach jedem Pumpen-Update. Nach einem Neustart des Handys startet der Dienst von selbst.
 - **Home-Bildschirm-Widget** „Glukose“ (Wert, Trend, Alter), aber keine Sperrbildschirm-Widgets und keine Live-Aktivität. Deren Rolle übernimmt die dauerhafte Mitteilung.
+- Apple Watch, CarPlay, Siri und Apple Health gibt es unter Android nicht. Einen Ersatz dafür hat die App noch nicht.
+- Erinnerungen können ein paar Minuten später kommen, weil Android sie zum Stromsparen verschiebt.
 - Die Sprache stellst du in den Android-Einstellungen der App ein (Android 13+).
 
 ## Voraussetzungen
@@ -40,6 +49,9 @@ Oder in der App: Einstellungen › Info › Protokoll › Teilen.
 
 Screenshots der Screens ohne Gerät: `./gradlew :app:testDebugUnitTest -Pscreenshots=/pfad/zum/ordner`.
 
+## Übersetzungen
+Die Texte der neuen Seiten stammen aus dem Textkatalog der iPhone-App. `python3 Scripts/android_l10n.py` erzeugt daraus `assets/l10n/*.json`, `python3 Scripts/android_l10n.py check` meldet fehlende Texte. Texte, die es nur unter Android gibt, stehen in `Scripts/android_l10n_extra.json`. Ältere Texte und Systemtexte liegen in `res/values*/strings.xml`. `values-de` ist eine erzeugte Kopie von `values`: Ohne sie nimmt Android die englischen Texte, sobald auf dem Handy neben Deutsch auch Englisch eingestellt ist.
+
 ## Release-Build und Signaturschlüssel
 Release-Builds sind wie bei iOS **öffentlich**: `DEV_MODE=0`, keine `.env`, keine Schlüsseldatenbank (Import in der App). Mit `-PompPublicBuild=0` baust du einen Release-Build für die eigene Pumpe.
 
@@ -63,7 +75,7 @@ und bauen: `./gradlew :app:assembleRelease`. Ohne `keystore.properties` entsteht
 Ablauf wie bei iOS, mit der **Testpumpe** und einem Debug-Build (`DEV_MODE=1`):
 
 1. App installieren und öffnen, Nutzungsbedingungen bestätigen, unter „Berechtigungen“ **Geräte in der Nähe** und **Mitteilungen** erlauben.
-2. Einstellungen › Pumpe › **Akku-Optimierung**: iPump-mini auf „Nicht optimieren“ stellen.
+2. Einstellungen › Pumpe & Sensor › **Akku-Optimierung**: iPump-mini auf „Nicht optimieren“ stellen.
 3. Eine Kopplung mit iPhone/MiniMed Mobile an der Pumpe entfernen (die Pumpe nimmt nur ein Mobilgerät).
 4. In der App **Pumpe koppeln** öffnen. An der Pumpe: Menü › Kopplungsoptionen › Neues Gerät koppeln › „Mobile …“ wählen.
 5. Die Android-Kopplungsanfrage bestätigen. Danach sollten Handshake, „Pumpe verifiziert“ und die ersten Werte im Protokoll stehen.

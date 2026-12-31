@@ -42,7 +42,7 @@ class HistoryTest {
         assertEquals(HistoryEvent.SensorGlucose(null), HistoryRecord.parse(record(0xF00C, 107, 170, "0000" + "0103" + "0000" + "0000")).event)
         // Basal rate changed with context byte
         assertEquals(
-            HistoryEvent.BasalRateChanged(0.0, 0.05),
+            HistoryEvent.BasalRateChanged(0.0, 0.05, byAlgorithm = true),
             HistoryRecord.parse(record(0x0099, 108, 180, "01" + "00000000" + "050000fe" + "55")).event,
         )
         assertEquals(HistoryEvent.Other(0x1234), HistoryRecord.parse(record(0x1234, 109, 0, "aabb")).event)

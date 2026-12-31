@@ -2,6 +2,7 @@
 package de.sgitaize.openminipump.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -14,17 +15,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -34,18 +37,24 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -53,26 +62,36 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.sgitaize.minimedkit.GlucoseForecast
 import de.sgitaize.minimedkit.GlucoseReading
+import de.sgitaize.minimedkit.PumpBatteryLevel
 import de.sgitaize.minimedkit.PumpSnapshot
 import de.sgitaize.minimedkit.Treatment
 import de.sgitaize.openminipump.AppModel
+import de.sgitaize.openminipump.Feature
+import de.sgitaize.openminipump.Formats
 import de.sgitaize.openminipump.L10n
+import de.sgitaize.openminipump.OutOfRange
+import de.sgitaize.openminipump.PumpMessageLog
+import de.sgitaize.openminipump.PumpMessageText
 import de.sgitaize.openminipump.R
 import de.sgitaize.openminipump.Units
 import de.sgitaize.openminipump.alarms.AlarmEngine
 import de.sgitaize.openminipump.ble.PumpLink
-import kotlinx.coroutines.delay
+import de.sgitaize.openminipump.isOn
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-private val timeFormat: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault())
-fun fmtTime(t: Instant): String = timeFormat.format(t)
+
+fun fmtTime(t: Instant): String = Formats.time(t)
 
 /** Recomposes every 30 s so ages ("5 min ago") stay current. */
 @Composable
@@ -102,13 +121,36 @@ fun MainScreen(model: AppModel, permissionTick: Int, requestPermissions: () -> U
     LaunchedEffect(Unit) { Updates.check(context, this) }
     @Suppress("UNUSED_VARIABLE") val v = version // re-read prefs on change
 
+    // Two pages side by side: value, curve and tiles; supplies, statistics and messages.
+    val pager = rememberPagerState { 2 }
+    val scope = rememberCoroutineScope()
+    fun show(page: Int) { scope.launch { pager.animateScrollToPage(page) } }
+    val outlook = rememberOutlook(model)
+    val statusAt by model.store.statusAt.collectAsState()
+    val outside = remember(statusAt, snapshot, now, version) { model.store.outOfRange(prefs.isOn(Feature.OUT_OF_RANGE)) }
+    val showForecast = prefs.isOn(Feature.FORECAST)
+    val forecast by produceState<GlucoseForecast.Value?>(null, readings, treatments, now, showForecast, outside) {
+        value = if (!showForecast || outside != null) null
+        else withContext(Dispatchers.Default) { GlucoseForecast.latest(readings, treatments, Instant.now()) }
+    }
+
     ScreenScaffold(stringResource(R.string.app_name), onBack = null, actions = {
         IconButton(onClick = { open(Screen.SETTINGS) }) { Icon(Icons.Filled.Settings, stringResource(R.string.settings)) }
-    }) { modifier ->
+    }, titleContent = { PageSwitcher(pager.targetPage, ::show) }) { modifier ->
+        HorizontalPager(pager, modifier.fillMaxSize(), verticalAlignment = Alignment.Top) { page ->
         Column(
-            modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (page == 1) {
+                SupplyCard(model, outlook, now)
+                if (prefs.isOn(Feature.STATISTICS)) StatisticsCard(outlook) { open(Screen.STATISTICS) }
+                PatternCard(outlook, prefs.unitMmol)
+                if (prefs.isOn(Feature.PUMP_MESSAGES)) PumpMessagesCard(model, now) { open(Screen.MESSAGES) }
+                Caption(stringResource(R.string.disclaimer_short))
+                TextButton(onClick = { open(Screen.ABOUT) }) { Text(stringResource(R.string.about_title)) }
+                return@Column
+            }
             UpdateBanner()
             if (model.demo) {
                 CardBox(tint = AppColors.warn.copy(alpha = 0.12f)) {
@@ -124,17 +166,13 @@ fun MainScreen(model: AppModel, permissionTick: Int, requestPermissions: () -> U
             } else {
                 StatusBanner(model, now, open)
             }
-            SensorAlertBanner(model, snapshot)
+            if (outside == null) SensorAlertBanner(model, snapshot, now)
             MuteBanner(model)
             SensorTypeCard(model)
-            GlucoseHeader(readings, now, prefs.unitMmol, prefs.low, prefs.high)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (h in listOf(3, 6, 12, 24)) {
-                    FilterChip(selected = prefs.chartHours == h, onClick = { prefs.chartHours = h }, label = { Text("$h h") })
-                }
-            }
+            GlucoseHeader(outside, readings, now, prefs.unitMmol, prefs.low, prefs.high)
+            Segments(listOf(3, 6, 12, 24).map { it to "$it h" }, prefs.chartHours) { prefs.chartHours = it }
             GlucoseChart(
-                readings, treatments, prefs.chartHours, prefs.unitMmol, prefs.low, prefs.high, now,
+                readings, treatments, forecast, prefs.chartHours, prefs.unitMmol, prefs.low, prefs.high, now,
                 glucoseSelection, insulinSelection,
                 onSelectGlucose = { glucoseSelection = it; insulinSelection = null },
                 onSelectInsulin = { insulinSelection = it; glucoseSelection = null },
@@ -149,9 +187,27 @@ fun MainScreen(model: AppModel, permissionTick: Int, requestPermissions: () -> U
                 else -> Caption(stringResource(R.string.chart_tap_hint))
             }
             ChartLegend()
+            if (showForecast) ForecastNote(model, forecast?.mgdl)
+            OutlookPreview(model, outlook, now) { show(1) }
             ValueGrid(model, snapshot, now)
-            Caption(stringResource(R.string.disclaimer_short))
-            TextButton(onClick = { open(Screen.ABOUT) }) { Text(stringResource(R.string.about_title)) }
+        }
+        }
+    }
+}
+
+/** Both pages in the title bar: always in view, never covers content. */
+@Composable
+private fun PageSwitcher(page: Int, show: (Int) -> Unit) {
+    Row(Modifier.background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), CircleShape).padding(3.dp)) {
+        listOf(tr("Jetzt"), tr("Ausblick")).forEachIndexed { i, title ->
+            val active = page == i
+            Text(
+                title, style = MaterialTheme.typography.labelLarge, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clip(CircleShape).selectable(active, role = Role.Tab) { show(i) }
+                    .background(if (active) LocalDesign.current.card ?: MaterialTheme.colorScheme.surface else Color.Transparent)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
         }
     }
 }
@@ -189,7 +245,7 @@ private fun StatusBanner(model: AppModel, now: Instant, open: (Screen) -> Unit) 
                 Caption(stringResource(R.string.paired_waiting))
                 val since = waitingSince
                 if (since != null && Duration.between(since, now).toMinutes() >= 3) {
-                    Caption(stringResource(R.string.no_connection_hint), color = AppColors.warn)
+                    Caption(stringResource(R.string.no_connection_hint), color = warningText())
                 }
                 TextButton(onClick = { open(Screen.PAIRING) }) { Text(stringResource(R.string.repair)) }
             } else {
@@ -207,12 +263,17 @@ fun ageText(t: Instant, now: Instant): String {
 }
 
 @Composable
-private fun SensorAlertBanner(model: AppModel, snapshot: PumpSnapshot) {
+private fun SensorAlertBanner(model: AppModel, snapshot: PumpSnapshot, now: Instant) {
+    val messages by model.store.pumpMessages.collectAsState()
     val status = snapshot.status ?: return
     if (status.sensorOk || model.demo) return
     CardBox(tint = AppColors.warn.copy(alpha = 0.12f)) {
         Text(stringResource(R.string.sensor_title, L10n.tr(AlarmEngine.sensorText(status))), style = MaterialTheme.typography.titleMedium)
         Caption(stringResource(if (status.sensorMessageState == 0x02) R.string.sensor_updating_body else R.string.sensor_problem_body))
+        PumpMessageLog.latestSensorAlert(messages, now)?.let { m ->
+            Text(fmtTime(m.date) + ": " + listOfNotNull(PumpMessageText.title(m), m.detail?.let { PumpMessageText.detail(it, model.prefs.unitMmol) }).joinToString(". "),
+                style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
@@ -244,9 +305,11 @@ private fun SensorTypeCard(model: AppModel) {
 }
 
 @Composable
-private fun GlucoseHeader(readings: List<GlucoseReading>, now: Instant, mmol: Boolean, low: Int, high: Int) {
+private fun GlucoseHeader(outside: GlucoseReading?, readings: List<GlucoseReading>, now: Instant, mmol: Boolean, low: Int, high: Int) {
+    val design = LocalDesign.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        val r = readings.lastOrNull()
+        if (design == AppDesign.TERMINAL) Caption("$ sgv --now", Modifier.fillMaxWidth())
+        val r = outside ?: readings.lastOrNull()
         if (r == null) {
             Text("–", fontSize = 72.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Caption(stringResource(R.string.no_value_yet))
@@ -255,17 +318,24 @@ private fun GlucoseHeader(readings: List<GlucoseReading>, now: Instant, mmol: Bo
         val stale = Duration.between(r.date, now).toMinutes() > 15
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                Units.format(r.mgdl, mmol), fontSize = 72.sp, fontWeight = FontWeight.Bold,
+                Units.format(r.mgdl, mmol), fontSize = 72.sp, fontWeight = design.numberWeight,
+                style = if (design == AppDesign.NEON && !stale) LocalTextStyle.current.copy(shadow = Shadow(rangeColor(r.mgdl, low, high).copy(alpha = 0.7f), blurRadius = 36f)) else LocalTextStyle.current,
                 color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else rangeColor(r.mgdl, low, high),
                 textDecoration = if (stale) TextDecoration.LineThrough else null,
             )
             Spacer(Modifier.width(8.dp))
             Text(Units.arrow(r.trendMgdlPerMin), fontSize = 40.sp, modifier = Modifier.padding(bottom = 10.dp))
         }
-        val delta = if (readings.size >= 2 && Duration.between(readings[readings.size - 2].date, r.date).toMinutes() < 15) {
+        val delta = if (outside == null && readings.size >= 2 && Duration.between(readings[readings.size - 2].date, r.date).toMinutes() < 15) {
             r.mgdl - readings[readings.size - 2].mgdl
         } else null
-        Caption(listOfNotNull(Units.label(mmol), delta?.let { Units.formatDelta(it, mmol) }, ageText(r.date, now)).joinToString("   "))
+        val place = when {
+            outside != null -> if (r.mgdl == OutOfRange.BELOW) tr("unter dem Messbereich") else tr("über dem Messbereich")
+            // The designs have their own colours, so the range is also said in words.
+            design == AppDesign.STANDARD || stale || r.mgdl in low..high -> null
+            else -> if (r.mgdl < low) tr("Niedrig") else tr("Hoch")
+        }
+        Caption(listOfNotNull(Units.label(mmol), delta?.let { Units.formatDelta(it, mmol) }, place, ageText(r.date, now)).joinToString("   "))
     }
 }
 
@@ -282,6 +352,7 @@ private fun blockFor(t: Instant, hours: Int): Pair<Instant, Instant> {
 private fun GlucoseChart(
     readings: List<GlucoseReading>,
     treatments: List<Treatment>,
+    forecast: GlucoseForecast.Value?,
     hours: Int,
     mmol: Boolean,
     low: Int,
@@ -292,10 +363,13 @@ private fun GlucoseChart(
     onSelectGlucose: (Instant?) -> Unit,
     onSelectInsulin: (Instant?) -> Unit,
 ) {
+    val design = LocalDesign.current
     val from = now.minusSeconds(hours * 3600L)
+    val end = forecast?.date?.plusSeconds(120)?.takeIf { it > now } ?: now
+    val span = Duration.between(from, end).toMillis()
     val points = readings.filter { it.date >= from }
     val events = treatments.filter { it.date >= from }
-    val yMax = maxOf(250, (points.maxOfOrNull { it.mgdl } ?: 0) + 40).toDouble()
+    val yMax = maxOf(250, maxOf(points.maxOfOrNull { it.mgdl } ?: 0, forecast?.mgdl ?: 0) + 40).toDouble()
     val band = 36.0
     val bandTop = 40.0
     val binSec = binMinutes(hours) * 60L
@@ -327,7 +401,7 @@ private fun GlucoseChart(
     fun geometry(size: Size) = Pair(size.width - axisWidth, size.height - axisHeight)
     fun timeAt(x: Float, size: Size): Instant {
         val w = geometry(size).first
-        return from.plusMillis(((x / w) * hours * 3600_000L).toLong())
+        return from.plusMillis(((x / w) * span).toLong())
     }
     fun valueAt(y: Float, size: Size): Double = (1 - y / geometry(size).second) * yMax
     fun nearest(t: Instant, any: Boolean): GlucoseReading? {
@@ -338,7 +412,7 @@ private fun GlucoseChart(
     Box(Modifier.fillMaxWidth().height(240.dp)) {
         Canvas(
             Modifier.fillMaxSize()
-                .pointerInput(points, treatments, hours) {
+                .pointerInput(points, treatments, hours, span, glucoseSelection, insulinSelection) {
                     detectTapGestures { pos ->
                         val t = timeAt(pos.x, Size(size.width.toFloat(), size.height.toFloat()))
                         val y = valueAt(pos.y, Size(size.width.toFloat(), size.height.toFloat()))
@@ -351,7 +425,7 @@ private fun GlucoseChart(
                         }
                     }
                 }
-                .pointerInput(points, hours) {
+                .pointerInput(points, hours, span) {
                     // Sliding sideways moves the selection along the values.
                     detectHorizontalDragGestures { change, _ ->
                         val t = timeAt(change.position.x, Size(size.width.toFloat(), size.height.toFloat()))
@@ -360,7 +434,7 @@ private fun GlucoseChart(
                 },
         ) {
             val (w, h) = geometry(size)
-            fun x(t: Instant) = (Duration.between(from, t).toMillis().toFloat() / (hours * 3600_000f)) * w
+            fun x(t: Instant) = (Duration.between(from, t).toMillis().toFloat() / span) * w
             fun y(v: Double) = ((1 - v / yMax) * h).toFloat()
 
             // Target range
@@ -378,7 +452,7 @@ private fun GlucoseChart(
             // Hour lines + labels
             val step = (if (hours <= 6) 1 else if (hours <= 12) 2 else 4) * 3600L
             var tick = (from.epochSecond / step + 1) * step
-            while (tick < now.epochSecond) {
+            while (tick < end.epochSecond) {
                 val tx = x(Instant.ofEpochSecond(tick))
                 drawLine(gridColor, Offset(tx, 0f), Offset(tx, h), 1f)
                 val layout = textMeasurer.measure(dayFormat.format(Instant.ofEpochSecond(tick)), labelStyle)
@@ -413,8 +487,15 @@ private fun GlucoseChart(
             // Sensor values
             val r = (if (hours > 6) 1.6f else 2.6f) * dot
             for (p in points) {
-                val c = if (p.mgdl < low) AppColors.low else if (p.mgdl > high) AppColors.warn else onSurface
+                val c = if (p.mgdl < low) design.low else if (p.mgdl > high) design.high else onSurface
                 drawCircle(c, if (p.date == glucoseSelection) r * 2 else r, Offset(x(p.date), y(p.mgdl.toDouble())))
+            }
+            // Forecast: dashed, with an open circle at its end
+            val last = points.lastOrNull()
+            if (forecast != null && last != null) {
+                val to = Offset(x(forecast.date), y(forecast.mgdl.toDouble()))
+                drawLine(labelColor, Offset(x(last.date), y(last.mgdl.toDouble())), to, 2 * dot, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * dot, 4 * dot)))
+                drawCircle(labelColor, 3.5f * dot, to, style = Stroke(1.5f * dot))
             }
             // Carbs (circles), boluses (triangles), BG checks/calibrations (diamonds)
             for (t in events) {
@@ -580,49 +661,27 @@ private fun ValueGrid(model: AppModel, s: PumpSnapshot, now: Instant) {
             else -> stringResource(R.string.remaining_hours, minutes / 60, minutes % 60)
         }
     }
-    val tiles = buildList<@Composable () -> Unit> {
-        add { Tile(stringResource(R.string.tile_iob), s.iob?.let { Units.insulin(it.units, 2) }) }
-        add { Tile(stringResource(R.string.tile_reservoir), s.status?.let { Units.insulin(it.reservoirUnits, 0) }) }
-        add {
+    val tiles = buildList<@Composable (Modifier) -> Unit> {
+        add { m -> Tile(stringResource(R.string.tile_iob), s.iob?.let { Units.insulin(it.units, 2) }, modifier = m) }
+        add { m -> Tile(stringResource(R.string.tile_reservoir), s.status?.let { Units.insulin(it.reservoirUnits, 0) }, modifier = m) }
+        add { m ->
             Tile(stringResource(R.string.tile_mode), s.algorithm?.let { L10n.tr(it.modeDescription) },
-                s.status?.let { stringResource(if (it.isSuspended) R.string.delivery_suspended else R.string.delivery_running) })
+                s.status?.let { stringResource(if (it.isSuspended) R.string.delivery_suspended else R.string.delivery_running) }, modifier = m)
         }
-        add { Tile(stringResource(R.string.tile_basal), basal, basalDetail) }
-        add {
+        add { m -> Tile(stringResource(R.string.tile_basal), basal, basalDetail, modifier = m) }
+        add { m ->
             Tile(stringResource(R.string.tile_tir), s.timeInRange?.let { "${it.inRangePercent} %" },
-                s.timeInRange?.let { "↑ ${it.abovePercent} %  ↓ ${it.belowPercent} %" })
+                s.timeInRange?.let { "↑ ${it.abovePercent} %  ↓ ${it.belowPercent} %" }, modifier = m)
         }
-        add { Tile(stringResource(R.string.tile_pump_battery), s.pumpBatteryPercent?.let { "$it %" }) }
-        add {
+        add { m -> Tile(stringResource(R.string.tile_pump_battery), s.pumpBatteryPercent?.let { tr(PumpBatteryLevel.of(it).title) }, modifier = m) }
+        add { m ->
             Tile(stringResource(R.string.tile_sensor), s.status?.let { if (it.sensorOk) stringResource(R.string.sensor_ok) else L10n.tr(it.sensorMessage) },
-                sensorEnd, ok = s.status?.sensorOk)
+                sensorEnd, ok = s.status?.sensorOk, modifier = m)
         }
-        if (model.prefs.hasTransmitter) add { Tile(stringResource(R.string.tile_transmitter), s.transmitterBatteryPercent?.let { "$it %" }) }
+        if (model.prefs.hasTransmitter) add { m -> Tile(stringResource(R.string.tile_transmitter), s.transmitterBatteryPercent?.let { "$it %" }, modifier = m) }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (row in tiles.chunked(2)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (t in row) Box(Modifier.weight(1f)) { t() }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
+    TileGrid(tiles)
     if (s.hasData) {
         Caption(stringResource(R.string.pump_status_updated, fmtTime(s.updatedAt)) + (firmware?.let { " · FW $it" } ?: ""))
-    }
-}
-
-@Composable
-private fun Tile(title: String, value: String?, detail: String? = null, ok: Boolean? = null) {
-    CardBox {
-        Caption(title)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (ok != null) {
-                Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Warning, null,
-                    tint = if (ok) AppColors.ok else AppColors.warn, modifier = Modifier.padding(end = 6.dp))
-            }
-            Text(value ?: "–", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)
-        }
-        if (detail != null) Caption(detail)
     }
 }

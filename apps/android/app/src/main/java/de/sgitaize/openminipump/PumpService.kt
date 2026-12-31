@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -24,6 +25,9 @@ import java.time.Instant
  * shows the latest value, like a Live Activity on iOS.
  */
 class PumpService : LifecycleService() {
+    /** The language of the app, also after a change in the background. */
+    override fun getResources(): Resources = application?.resources ?: super.getResources()
+
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
@@ -42,7 +46,8 @@ class PumpService : LifecycleService() {
         val model = OpenMinipumpApp.model(this)
         model.startBluetooth()
         lifecycleScope.launch {
-            combine(model.store.readings, model.store.snapshot, model.link.phase) { _, _, _ -> }.collect { update(model) }
+            // The settings too: unit, target range and "below 50" change what is shown.
+            combine(model.store.readings, model.store.snapshot, model.link.phase, model.prefs.version) { _, _, _, _ -> }.collect { update(model) }
         }
         lifecycleScope.launch {
             while (true) {
@@ -58,7 +63,8 @@ class PumpService : LifecycleService() {
     }
 
     private fun update(model: AppModel) {
-        val r = model.store.latest
+        OpenMinipumpApp.instance.followLanguage()
+        val r = model.displayed
         val mmol = model.prefs.unitMmol
         val title: String
         val text: String

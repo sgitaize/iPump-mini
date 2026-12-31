@@ -4,20 +4,28 @@ package de.sgitaize.openminipump
 import android.content.Context
 import android.os.BatteryManager
 import de.sgitaize.minimedkit.ActiveBasalRate
+import de.sgitaize.minimedkit.BatteryLog
+import de.sgitaize.minimedkit.BatteryRun
 import de.sgitaize.minimedkit.GlucoseReading
 import de.sgitaize.minimedkit.InsulinOnBoard
+import de.sgitaize.minimedkit.PumpBatteryLevel
+import de.sgitaize.minimedkit.PumpMessage
 import de.sgitaize.minimedkit.PumpSnapshot
 import de.sgitaize.minimedkit.PumpStatus
 import de.sgitaize.minimedkit.TherapyAlgorithmStates
 import de.sgitaize.minimedkit.TimeInRange
 import de.sgitaize.minimedkit.Treatment
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -40,6 +48,18 @@ class DataStore(private val context: Context) {
     /** Insulin on board over time (one sample per pump refresh), for the chart details. */
     private val _iobHistory = MutableStateFlow<List<IobSample>>(emptyList())
     val iobHistory: StateFlow<List<IobSample>> = _iobHistory
+    /** Reservoir and pump battery over time (about every 15 min, 30 days) for the supply forecast. */
+    private val _supplyHistory = MutableStateFlow<List<SupplySample>>(emptyList())
+    val supplyHistory: StateFlow<List<SupplySample>> = _supplyHistory
+    /** Steps of the pump battery over the last year, see `BatteryModel`. */
+    private val _batteryRuns = MutableStateFlow<List<BatteryRun>>(emptyList())
+    val batteryRuns: StateFlow<List<BatteryRun>> = _batteryRuns
+    /** Alerts, stops and SmartGuard changes from the pump history (30 days). */
+    private val _pumpMessages = MutableStateFlow<List<PumpMessage>>(emptyList())
+    val pumpMessages: StateFlow<List<PumpMessage>> = _pumpMessages
+    /** When the pump status was read last (`snapshot.updatedAt` also moves with other values). */
+    private val _statusAt = MutableStateFlow<Instant?>(null)
+    val statusAt: StateFlow<Instant?> = _statusAt
 
     /** Called once per genuinely new sensor value (not for updates of a known one). */
     var onNewReading: (() -> Unit)? = null
@@ -48,14 +68,34 @@ class DataStore(private val context: Context) {
     var persistenceEnabled = true
         private set
 
-    private val retention: Duration = Duration.ofDays(7)
+    private val retention: Duration = Duration.ofDays(14)
     private val file = File(context.filesDir, "openminipump-store.json")
+    /** Writes the files; the values are immutable lists, so it needs no locks. */
+    private val writer = Executors.newSingleThreadExecutor()
+    private val saveQueued = AtomicBoolean()
+    private val archive = GlucoseArchive(File(context.filesDir, "openminipump-archive.json"), writer)
 
     init {
         load()
     }
 
     val latest: GlucoseReading? get() = _readings.value.lastOrNull()
+
+    /**
+     * Outside 50–400 mg/dL the pump sends no number, only "below / above range". A reading with a
+     * marker value then stands in for the last number, which would look current but is not.
+     */
+    fun outOfRange(enabled: Boolean): GlucoseReading? {
+        val status = _snapshot.value.status ?: return null
+        val at = _statusAt.value ?: return null
+        if (!enabled || !status.sensorOn || status.sensorSignalLost) return null
+        val marker = OutOfRange.marker(status.sensorMessageState) ?: return null
+        if (latest?.let { it.date > at.plusSeconds(120) } == true) return null
+        return GlucoseReading(at, marker, null, null)
+    }
+
+    /** What the app shows as the current value. */
+    fun displayed(outOfRange: Boolean): GlucoseReading? = outOfRange(outOfRange) ?: latest
 
     /** Phone battery in percent, for Nightscout and the local API. */
     fun uploaderBattery(): Int? {
@@ -68,7 +108,15 @@ class DataStore(private val context: Context) {
         .minByOrNull { abs(Duration.between(it.date, date).seconds) }
         ?.takeIf { abs(Duration.between(it.date, date).seconds) <= 300 }?.units
 
+    /**
+     * One rule for every way a value comes in (live, pump history): inside the retention window,
+     * at most 5 min in the future (pump and phone clocks), within the sensor range.
+     */
+    fun isPlausible(r: GlucoseReading, now: Instant = Instant.now()): Boolean =
+        r.date >= now.minus(retention) && r.date <= now.plusSeconds(300) && r.mgdl in PLAUSIBLE_RANGE
+
     fun add(reading: GlucoseReading) {
+        if (!isPlausible(reading)) return
         val list = _readings.value.toMutableList()
         // Same sensor record (offset) or a value within 2 minutes counts as duplicate.
         val i = list.indexOfLast {
@@ -100,9 +148,8 @@ class DataStore(private val context: Context) {
         val list = _readings.value.toMutableList()
         val added = mutableListOf<GlucoseReading>()
         val now = Instant.now()
-        val cutoff = now.minus(retention)
         for (r in incoming) {
-            if (r.date < cutoff || r.date > now.plusSeconds(300)) continue
+            if (!isPlausible(r, now)) continue
             if (list.any { abs(Duration.between(it.date, r.date).seconds) < 120 }) continue
             list.add(r)
             added.add(r)
@@ -127,7 +174,29 @@ class DataStore(private val context: Context) {
 
     fun resetTreatments() {
         _treatments.value = emptyList()
+        save() // no new data: `lastDataAt` stays
+    }
+
+    /** Stored basal rates are wrong for times with SmartGuard (written before that was known). */
+    fun resetBasalRates() {
+        _treatments.value = _treatments.value.filter { it.kind != Treatment.Kind.BASAL_CHANGE }
+        save()
+    }
+
+    fun addMessages(incoming: List<PumpMessage>) {
+        _pumpMessages.value = PumpMessageLog.merge(incoming, _pumpMessages.value, Instant.now()) ?: return
         touched()
+    }
+
+    /** Battery value straight from the pump. */
+    fun setPumpBattery(percent: Int) {
+        if (persistenceEnabled) _batteryRuns.value = BatteryLog.record(percent, Instant.now(), _batteryRuns.value)
+        update { it.copy(pumpBatteryPercent = percent) }
+    }
+
+    fun setStatus(status: PumpStatus) {
+        _statusAt.value = Instant.now()
+        update { it.copy(status = status) }
     }
 
     fun update(change: (PumpSnapshot) -> PumpSnapshot) {
@@ -140,12 +209,27 @@ class DataStore(private val context: Context) {
             _iobHistory.value = (_iobHistory.value + IobSample(Instant.now(), iob.units)).filter { it.date >= cutoff }
         }
         _snapshot.value = new
+        // Reservoir and battery as a supply sample (at most every 15 min).
+        if (persistenceEnabled) {
+            val reservoir = new.status?.takeIf { it.reservoirAttached }?.reservoirUnits
+            _supplyHistory.value = SupplyHistory.record(SupplySample(Instant.now(), reservoir, new.pumpBatteryPercent?.toDouble()), _supplyHistory.value)
+        }
         touched()
     }
 
     private fun touched() {
         _lastDataAt.value = Instant.now()
         save()
+        if (persistenceEnabled) archive.saveIfDue(_readings.value, _treatments.value)
+    }
+
+    /** Everything stored of the last 90 days, for the report and the weekly review. */
+    suspend fun history(): GlucoseArchive.Content {
+        val readings = _readings.value
+        val treatments = _treatments.value
+        return withContext(Dispatchers.IO) {
+            (if (persistenceEnabled) archive.load() else DemoData.older(Instant.now())).merged(readings, treatments, Instant.now())
+        }
     }
 
     // MARK: Demo mode
@@ -157,21 +241,13 @@ class DataStore(private val context: Context) {
     fun loadDemoData() {
         persistenceEnabled = false
         val now = Instant.now()
-        _readings.value = (0 until 72).map { i ->
-            val t = (71 - i).toDouble()
-            GlucoseReading(now.minusSeconds((t * 300).toLong()), (130 + 50 * sin(t / 9)).toInt(), -50.0 / 45.0 * cos(t / 9), 5000 - t.toInt() * 5)
-        }
-        fun at(min: Long) = now.minusSeconds(min * 60)
-        _treatments.value = (listOf(
-            Treatment(1, at(150), Treatment.Kind.CARBS, 45.0),
-            Treatment(2, at(148), Treatment.Kind.BOLUS, 3.5),
-            Treatment(3, at(60), Treatment.Kind.CALIBRATION, 152.0),
-            Treatment(4, at(40), Treatment.Kind.AUTO_CORRECTION, 0.45),
-            Treatment(5, at(25), Treatment.Kind.AUTO_CORRECTION, 0.6),
-        ) + (0 until 36).map { i ->
-            Treatment(10L + i, now.minusSeconds(i * 300L), Treatment.Kind.AUTO_BASAL, listOf(0.05, 0.1, 0.0, 0.15, 0.05)[i % 5])
-        }.filter { (it.value ?: 0.0) > 0 }).sortedBy { it.date }
-        _iobHistory.value = (0 until 72).map { IobSample(now.minusSeconds((71L - it) * 300), maxOf(0.0, 3.2 - it * 0.03)) }
+        _readings.value = DemoData.readings(now)
+        _treatments.value = DemoData.treatments(now)
+        _supplyHistory.value = DemoData.supplies(now)
+        _batteryRuns.value = DemoData.batteryRuns(now)
+        _pumpMessages.value = DemoData.messages(now)
+        // Ends at the current IOB of the status below (1.85 U) and decays towards it.
+        _iobHistory.value = (0 until 72).map { IobSample(now.minusSeconds((71L - it) * 300), 1.85 + (71 - it) * 0.03) }
         _snapshot.value = PumpSnapshot(
             updatedAt = now,
             status = PumpStatus(PumpStatus.RUN, PumpStatus.OPERATIONAL_READY, 142.0, true, 1, 0),
@@ -183,6 +259,7 @@ class DataStore(private val context: Context) {
             transmitterBatteryPercent = 100,
             sensorEnd = now.plusSeconds(3 * 86400 + 5 * 3600),
         )
+        _statusAt.value = now
         _lastDataAt.value = now
         OpenMinipumpApp.main.removeCallbacks(demoTick)
         OpenMinipumpApp.main.postDelayed(demoTick, 300_000)
@@ -199,20 +276,35 @@ class DataStore(private val context: Context) {
 
     // MARK: Persistence
 
+    /** Several changes in a row (one pump update has about ten) are written once. */
     private fun save() {
-        if (!persistenceEnabled) return
+        if (!persistenceEnabled || saveQueued.getAndSet(true)) return
+        writer.execute {
+            saveQueued.set(false)
+            write()
+        }
+    }
+
+    private fun write() {
         try {
             val json = JSONObject()
             json.put("readings", JSONArray(_readings.value.map(::readingJson)))
             json.put("snapshot", snapshotJson(_snapshot.value))
             _lastDataAt.value?.let { json.put("lastDataAt", it.toEpochMilli()) }
-            json.put("treatments", JSONArray(_treatments.value.map {
-                JSONObject().put("id", it.id).put("date", it.date.toEpochMilli()).put("kind", it.kind.name).putOpt("value", it.value)
-            }))
+            _statusAt.value?.let { json.put("statusAt", it.toEpochMilli()) }
+            json.put("treatments", JSONArray(_treatments.value.map(::treatmentJson)))
             json.put("iobHistory", JSONArray(_iobHistory.value.map { JSONObject().put("date", it.date.toEpochMilli()).put("units", it.units) }))
-            val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeText(json.toString())
-            tmp.renameTo(file)
+            json.put("supplyHistory", JSONArray(_supplyHistory.value.map {
+                JSONObject().put("date", it.date.toEpochMilli()).putOpt("reservoir", it.reservoir).putOpt("battery", it.battery)
+            }))
+            json.put("batteryRuns", JSONArray(_batteryRuns.value.map {
+                JSONObject().put("level", it.level.percent).put("first", it.first.toEpochMilli()).put("last", it.last.toEpochMilli())
+            }))
+            json.put("pumpMessages", JSONArray(_pumpMessages.value.map {
+                JSONObject().put("id", it.id).put("date", it.date.toEpochMilli()).put("source", it.source.name).put("code", it.code)
+                    .putOpt("alert", it.alertId).putOpt("status", it.status).put("silenced", it.silenced).put("aux", JSONArray(it.aux))
+            }))
+            file.writeAtomically(json)
         } catch (_: Exception) {
         }
     }
@@ -221,24 +313,32 @@ class DataStore(private val context: Context) {
         if (!file.exists()) return
         try {
             val json = JSONObject(file.readText())
-            _readings.value = json.optJSONArray("readings").objects().map {
-                GlucoseReading(Instant.ofEpochMilli(it.getLong("date")), it.getInt("mgdl"), it.optDoubleOrNull("trend"), it.optIntOrNull("offset"))
-            }
+            _readings.value = json.optJSONArray("readings").objects().map(::readingFrom)
             json.optJSONObject("snapshot")?.let { _snapshot.value = snapshotFrom(it) }
             if (json.has("lastDataAt")) _lastDataAt.value = Instant.ofEpochMilli(json.getLong("lastDataAt"))
-            _treatments.value = json.optJSONArray("treatments").objects().mapNotNull {
-                val kind = runCatching { Treatment.Kind.valueOf(it.getString("kind")) }.getOrNull() ?: return@mapNotNull null
-                Treatment(it.getLong("id"), Instant.ofEpochMilli(it.getLong("date")), kind, it.optDoubleOrNull("value"))
-            }
+            _statusAt.value = json.optLongOrNull("statusAt")?.let(Instant::ofEpochMilli)
+            _treatments.value = json.optJSONArray("treatments").objects().mapNotNull(::treatmentFrom)
             _iobHistory.value = json.optJSONArray("iobHistory").objects().map {
                 IobSample(Instant.ofEpochMilli(it.getLong("date")), it.getDouble("units"))
             }
+            _supplyHistory.value = json.optJSONArray("supplyHistory").objects().map {
+                SupplySample(Instant.ofEpochMilli(it.getLong("date")), it.optDoubleOrNull("reservoir"), it.optDoubleOrNull("battery"))
+            }
+            _batteryRuns.value = json.optJSONArray("batteryRuns").objects().map {
+                BatteryRun(PumpBatteryLevel.of(it.getInt("level")), Instant.ofEpochMilli(it.getLong("first")), Instant.ofEpochMilli(it.getLong("last")))
+            }
+            _pumpMessages.value = json.optJSONArray("pumpMessages").objects().map {
+                val aux = it.getJSONArray("aux")
+                PumpMessage(
+                    it.getLong("id"), Instant.ofEpochMilli(it.getLong("date")), PumpMessage.Source.valueOf(it.getString("source")), it.getInt("code"),
+                    it.optIntOrNull("alert"), it.optIntOrNull("status"), it.getBoolean("silenced"), List(aux.length()) { i -> aux.getInt(i) },
+                )
+            }
+            // Up to beta 6 the first start stored a time without any data; the app then looked paired.
+            if (_readings.value.isEmpty() && _treatments.value.isEmpty() && _snapshot.value.status == null) _lastDataAt.value = null
         } catch (_: Exception) {
         }
     }
-
-    private fun readingJson(r: GlucoseReading) = JSONObject().put("date", r.date.toEpochMilli()).put("mgdl", r.mgdl)
-        .putOpt("trend", r.trendMgdlPerMin).putOpt("offset", r.sessionOffsetMinutes)
 
     private fun snapshotJson(s: PumpSnapshot): JSONObject = JSONObject().apply {
         put("updatedAt", s.updatedAt.toEpochMilli())
@@ -285,9 +385,36 @@ class DataStore(private val context: Context) {
         sensorStart = o.optLongOrNull("sensorStart")?.let(Instant::ofEpochMilli),
         sensorEnd = o.optLongOrNull("sensorEnd")?.let(Instant::ofEpochMilli),
     )
+
+    companion object {
+        /** The sensor reports 40–400 mg/dL; anything else is a decoding or transfer error. */
+        val PLAUSIBLE_RANGE = 40..400
+    }
 }
 
-private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
+// JSON of the store and of the archive
+
+internal fun readingJson(r: GlucoseReading): JSONObject = JSONObject().put("date", r.date.toEpochMilli()).put("mgdl", r.mgdl)
+    .putOpt("trend", r.trendMgdlPerMin).putOpt("offset", r.sessionOffsetMinutes)
+
+internal fun readingFrom(o: JSONObject) =
+    GlucoseReading(Instant.ofEpochMilli(o.getLong("date")), o.getInt("mgdl"), o.optDoubleOrNull("trend"), o.optIntOrNull("offset"))
+
+internal fun treatmentJson(t: Treatment): JSONObject =
+    JSONObject().put("id", t.id).put("date", t.date.toEpochMilli()).put("kind", t.kind.name).putOpt("value", t.value)
+
+internal fun treatmentFrom(o: JSONObject): Treatment? {
+    val kind = Treatment.Kind.entries.firstOrNull { it.name == o.getString("kind") } ?: return null
+    return Treatment(o.getLong("id"), Instant.ofEpochMilli(o.getLong("date")), kind, o.optDoubleOrNull("value"))
+}
+
+internal fun File.writeAtomically(json: JSONObject) {
+    val tmp = File(parentFile, "$name.tmp")
+    tmp.writeText(json.toString())
+    if (!tmp.renameTo(this)) tmp.delete()
+}
+
+internal fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 private fun JSONObject.optDoubleOrNull(key: String): Double? = if (has(key) && !isNull(key)) getDouble(key) else null
 private fun JSONObject.optIntOrNull(key: String): Int? = if (has(key) && !isNull(key)) getInt(key) else null
 private fun JSONObject.optLongOrNull(key: String): Long? = if (has(key) && !isNull(key)) getLong(key) else null

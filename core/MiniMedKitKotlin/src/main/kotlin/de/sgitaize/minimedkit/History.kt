@@ -30,7 +30,7 @@ sealed class HistoryEvent {
     data class Meal(val grams: Double) : HistoryEvent()
     data class BgReading(val mgdl: Double) : HistoryEvent()
     data class Calibration(val mgdl: Double, val accepted: Boolean) : HistoryEvent()
-    data class BasalRateChanged(val oldUnitsPerHour: Double, val newUnitsPerHour: Double) : HistoryEvent()
+    data class BasalRateChanged(val oldUnitsPerHour: Double, val newUnitsPerHour: Double, val byAlgorithm: Boolean = false) : HistoryEvent()
     data class DeliveryStopped(val reason: Int) : HistoryEvent()
     data class DeliveryRestarted(val reason: Int) : HistoryEvent()
 
@@ -39,9 +39,15 @@ sealed class HistoryEvent {
 
     /**
      * Pump alert/alarm (Annunciation Consolidated). Status: 0x33 pending, 0x3C snoozed,
-     * 0x55 confirmed. Type without the 0xF000 marker.
+     * 0x55 confirmed. Type without the 0xF000 marker. [silenced]: the pump raised it quietly
+     * (its own alert settings). [aux]: details that depend on the type, see [PumpAlarmDetail].
      */
-    data class Annunciation(val id: Int, val type: Int, val status: Int) : HistoryEvent()
+    data class Annunciation(
+        val id: Int, val type: Int, val status: Int, val silenced: Boolean = false, val aux: List<Int> = emptyList(),
+    ) : HistoryEvent()
+
+    /** SmartGuard started (0) or ended (1 user, 2 alarm, 3 safe basal timeout, 4 high SG). */
+    data class SmartGuardTransition(val state: Int) : HistoryEvent()
     data class Other(val type: Int) : HistoryEvent()
 }
 
@@ -126,9 +132,9 @@ data class HistoryRecord(
                 val flags = r.u8()
                 val old = r.float32()
                 val new = r.float32()
-                if (flags and 0x01 != 0) r.u8()
+                val context = if (flags and 0x01 != 0) r.u8() else null
                 r.expectEnd()
-                HistoryEvent.BasalRateChanged(old, new)
+                HistoryEvent.BasalRateChanged(old, new, byAlgorithm = context == 0x55)
             }
             0xF00A -> HistoryEvent.DeliveryStopped(r.u8()).also { r.expectEnd() }
             0xF00B -> HistoryEvent.DeliveryRestarted(r.u8()).also { r.expectEnd() }
@@ -142,13 +148,21 @@ data class HistoryRecord(
                 HistoryEvent.SensorGlucose(if (sg < 0x0300 && sg in 40..400) sg else null)
             }
             0xF010 -> { // Annunciation Consolidated: flags, id, type (0xF…), status, timestamp, aux…
-                r.u8()
+                val flags = r.u8()
                 val id = r.u16()
                 val annType = r.u16()
                 val status = r.u8()
-                // The auxiliary data that follows depends on the type; it is not needed here.
-                HistoryEvent.Annunciation(id, annType and 0x0FFF, status)
+                // Flag bits 0–5: AuxInfo 1–6 present (2 bytes each). The first two are the pump's
+                // own timestamp, the others depend on the type. Shorter records stay readable.
+                val fields = (5 downTo 0).firstOrNull { flags and (1 shl it) != 0 }?.let { it + 1 } ?: 0
+                val aux = mutableListOf<Int>()
+                if (fields > 2 && r.remaining > 4) {
+                    r.u32()
+                    while (aux.size < 2 * (fields - 2) && r.remaining > 0) aux += r.u8()
+                }
+                HistoryEvent.Annunciation(id, annType and 0x0FFF, status, flags and 0x40 != 0, aux)
             }
+            0xF002 -> HistoryEvent.SmartGuardTransition(r.u8()) // CL1 transition
             else -> HistoryEvent.Other(type)
         }
     }

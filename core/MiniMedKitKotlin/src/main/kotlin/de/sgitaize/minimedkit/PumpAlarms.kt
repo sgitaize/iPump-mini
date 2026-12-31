@@ -25,6 +25,9 @@ object PumpAlarms {
     fun info(type: Int): PumpAlarmInfo =
         table[type] ?: PumpAlarmInfo("Pumpenmeldung 0x%04X".format(type), PumpAlarmCategory.OTHER, false)
 
+    /** False if [info] only has a generic title for this type. */
+    fun isKnown(type: Int): Boolean = type in table
+
     private fun i(title: String, category: PumpAlarmCategory, urgent: Boolean = false) = PumpAlarmInfo(title, category, urgent)
 
     private val table: Map<Int, PumpAlarmInfo> = mapOf(

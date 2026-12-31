@@ -9,7 +9,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import de.sgitaize.minimedkit.GlucoseReading
 import de.sgitaize.openminipump.alarms.AlarmEngine
+import de.sgitaize.openminipump.alarms.Reminders
+import de.sgitaize.openminipump.alarms.WeekReminder
 import de.sgitaize.openminipump.api.ApiData
 import de.sgitaize.openminipump.api.LocalApiServer
 import de.sgitaize.openminipump.api.StatusPage
@@ -36,7 +39,7 @@ class AppModel(private val app: Application) {
     val log = EventLog(app)
     val config = AppConfig.load(app, prefs)
     val store = DataStore(app)
-    val alarms = AlarmEngine(app, log)
+    val alarms = AlarmEngine(app, log, prefs)
     val uploader = NightscoutUploader(prefs, store, log)
     val version: String = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "0"
 
@@ -50,8 +53,9 @@ class AppModel(private val app: Application) {
     val apiState: StateFlow<String> = _apiState
 
     val link = PumpLink(app, config, prefs, store, log, alarms,
-        onData = { lastPumpData = Instant.now(); noDataNotified = false; alarms.cancel(NO_DATA_ID) },
-        onHistory = { oldest -> uploader.historyAdded(oldest) })
+        onData = { lastPumpData = Instant.now(); noDataNotified = false; alarms.cancel(NO_DATA_ID); checkRange() },
+        onHistory = { oldest -> uploader.historyAdded(oldest) },
+        onCycle = { alarms.checkMeal(store.readings.value, store.treatments.value); planReminders() })
 
     val api = LocalApiServer(
         version = version,
@@ -76,6 +80,8 @@ class AppModel(private val app: Application) {
             store.loadDemoData()
         }
         restartApi()
+        ReportFile.clear(app)
+        planReminders()
     }
 
     val termsAccepted: Boolean get() = prefs.termsAcceptedVersion >= Terms.VERSION
@@ -102,6 +108,29 @@ class AppModel(private val app: Application) {
 
     fun restartApi() {
         api.start(allowLan = prefs.apiAllowLan && prefs.apiSecret.isNotEmpty(), secret = prefs.apiSecret)
+    }
+
+    /** Also after a restart of the phone: planned notifications do not survive it. */
+    fun planReminders() {
+        Reminders.update(app, this)
+        WeekReminder.update(app, this)
+    }
+
+    private var rangeStatus: Instant? = null
+
+    /** What the app shows as the current value. */
+    val displayed: GlucoseReading? get() = store.displayed(prefs.isOn(Feature.OUT_OF_RANGE))
+
+    /**
+     * Below or above the measuring range there is no new sensor value that would trigger alarm and
+     * widget; the pump status does it instead, once per status read.
+     */
+    private fun checkRange() {
+        val r = store.outOfRange(prefs.isOn(Feature.OUT_OF_RANGE)) ?: return
+        if (r.date == rangeStatus) return
+        rangeStatus = r.date
+        alarms.outOfRange(r)
+        GlucoseWidget.update(app)
     }
 
     // MARK: Watchdog ("no data") and Pebble monitor

@@ -76,6 +76,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarms.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".BootReceiver"
             android:exported="true">
             <intent-filter>

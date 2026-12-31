@@ -2,4 +2,6 @@
 <paths>
     <!-- Log file for "share log" -->
     <files-path name="log" path="." />
+    <!-- PDF report, only while it is shared -->
+    <cache-path name="report" path="report/" />
 </paths>

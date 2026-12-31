@@ -16,6 +16,9 @@ python3 Scripts/l10n.py apply en.json en && rm en.json
 python3 Scripts/l10n.py check                  # missing texts and wrong placeholders, all languages
 ```
 
+## Android
+The newer Android pages use the same German keys. `python3 Scripts/android_l10n.py` generates `apps/android/app/src/main/assets/l10n/*.json` from the iPhone catalog plus `Scripts/android_l10n_extra.json` (texts that only exist on Android); `check` lists missing texts. Older texts and system texts are in `apps/android/app/src/main/res/values*/strings.xml` (`values-de` is a generated copy of `values`).
+
 ## Adding a language
 1. `AppLanguage` in `apps/ios/Shared/Appearance.swift` (case, own name, locale), `CFBundleLocalizations` in `apps/ios/project.yml` (twice), `LANGUAGES` in `Scripts/l10n.py`.
 2. Translate `Localizable.xcstrings` (see above) and `InfoPlist.xcstrings`.

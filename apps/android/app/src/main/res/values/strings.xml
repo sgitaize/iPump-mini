@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- German is the source language (like the iOS app). New texts: also add them to values-en/. -->
+<!-- German is the source language (like the iOS app). New texts: also add them to the other languages, then run Scripts/android_l10n.py. -->
 <resources>
+    <string name="l10n_code" translatable="false">de</string>
     <string name="app_name" translatable="false">iPump-mini Beta</string>
     <string name="back">Zurück</string>
     <string name="settings">Einstellungen</string>
@@ -24,7 +25,7 @@
     <string name="phase_blocked">Blockiert</string>
     <string name="phase_failed">Fehler</string>
     <string name="keydb_invalid">Nicht gültig: %1$s</string>
-    <string name="keydb_missing">Schlüsseldatenbank fehlt. Einstellungen › Pumpe › Schlüsseldatenbank.</string>
+    <string name="keydb_missing">Schlüsseldatenbank fehlt. Einstellungen › Pumpe &amp; Sensor › Schlüsseldatenbank.</string>
     <string name="keydb_wrong">Das ist nicht die Datenbank „Mobile Application ↔ Insulin Pump“.</string>
     <string name="keydb_not_found">Unter dieser Adresse wurde keine passende Datenbank gefunden.</string>
     <string name="keydb_http">Server antwortet mit Fehler %1$d.</string>
@@ -159,7 +160,7 @@
     <string name="light">Hell</string>
     <string name="dark">Dunkel</string>
     <string name="language">Sprache</string>
-    <string name="language_detail">In den Android-Einstellungen der App (Deutsch oder English)</string>
+    <string name="language_detail">In den Android-Einstellungen der App</string>
     <string name="unit">Einheit</string>
     <string name="range_low">Zielbereich unten: %1$s</string>
     <string name="range_high">Zielbereich oben: %1$s</string>
@@ -297,15 +298,15 @@
     <string name="guide_forget">Android-Einstellungen › Verbundene Geräte (bzw. Bluetooth) › Zahnrad neben der Pumpe › Entkoppeln. MiniMed Mobile schließen oder deinstallieren, damit die App die Verbindung nicht wieder übernimmt.</string>
     <string name="guide_keydb_title">3. Schlüsseldatenbank laden</string>
     <string name="guide_permissions_title">4. Berechtigungen erlauben</string>
-    <string name="guide_permissions">In der Ersteinrichtung „Geräte in der Nähe“ (Bluetooth) und Benachrichtigungen erlauben. Unter Einstellungen › Pumpe die Akku-Optimierung für iPump-mini ausschalten.</string>
+    <string name="guide_permissions">In der Ersteinrichtung „Geräte in der Nähe“ (Bluetooth) und Benachrichtigungen erlauben. Unter Einstellungen › Pumpe &amp; Sensor die Akku-Optimierung für iPump-mini ausschalten.</string>
     <string name="guide_pair_title">6. Pumpe koppeln</string>
-    <string name="guide_keydb">Die App braucht einmalig die Schlüsseldatenbank für die verschlüsselte Verbindung. Sie ist nicht in der App enthalten, sondern wird aus der öffentlichen OpenMinimed-Dokumentation geladen (Internet nötig): Ersteinrichtung oder Einstellungen › Pumpe › Schlüsseldatenbank › „Von OpenMinimed laden“.</string>
+    <string name="guide_keydb">Die App braucht einmalig die Schlüsseldatenbank für die verschlüsselte Verbindung. Sie ist nicht in der App enthalten, sondern wird aus der öffentlichen OpenMinimed-Dokumentation geladen (Internet nötig): Ersteinrichtung oder Einstellungen › Pumpe &amp; Sensor › Schlüsseldatenbank › „Von OpenMinimed laden“.</string>
     <string name="guide_pair">In der App „Pumpe koppeln“ öffnen, App im Vordergrund lassen. An der Pumpe: Menü › Kopplungsoptionen › Neues Gerät koppeln › „Mobile …“ (Name aus der App) wählen und bestätigen. Auf dem Handy die Bluetooth-Kopplungsanfrage mit „Koppeln“ bestätigen. Nach kurzer Zeit erscheinen die ersten Werte, die Historie wird nachgeladen.</string>
     <string name="guide_sensor_title">5. Sensor wählen</string>
     <string name="guide_sensor">Simplera Sync hat keinen Transmitter, Guardian 4 schon. Danach richtet sich, welche Werte angezeigt werden.</string>
     <string name="guide_background">Im Hintergrund</string>
     <string name="guide_service_title">Die App läuft im Hintergrund</string>
-    <string name="guide_service">Ein Dienst mit dauerhafter Mitteilung hält die App erreichbar, damit sich die Pumpe jederzeit verbinden kann. Die Mitteilung zeigt den aktuellen Wert. Akku-Optimierung für iPump-mini ausschalten (Einstellungen › Pumpe).</string>
+    <string name="guide_service">Ein Dienst mit dauerhafter Mitteilung hält die App erreichbar, damit sich die Pumpe jederzeit verbinden kann. Die Mitteilung zeigt den aktuellen Wert. Akku-Optimierung für iPump-mini ausschalten (Einstellungen › Pumpe &amp; Sensor).</string>
     <string name="guide_bt_title">Bluetooth an lassen</string>
     <string name="guide_bt">Ohne Bluetooth kann sich die Pumpe nicht verbinden. Nach dem Einschalten verbindet sie sich von selbst neu.</string>
     <string name="guide_noconn_title">Keine Verbindung?</string>

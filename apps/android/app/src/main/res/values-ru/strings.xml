@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
+    <string name="l10n_code" translatable="false">ru</string>
     <string name="back">Назад</string>
     <string name="settings">Настройки</string>
     <string name="unit_ie">Ед</string>
@@ -22,7 +23,7 @@
     <string name="phase_blocked">Подключение заблокировано</string>
     <string name="phase_failed">Ошибка</string>
     <string name="keydb_invalid">Недействительная база: %1$s</string>
-    <string name="keydb_missing">База ключей отсутствует. Откройте «Настройки › Помпа › База ключей».</string>
+    <string name="keydb_missing">База ключей отсутствует. Откройте «Настройки › Помпа и сенсор › База ключей».</string>
     <string name="keydb_wrong">Это не база «Mobile Application ↔ Insulin Pump».</string>
     <string name="keydb_not_found">По этому адресу подходящая база не найдена.</string>
     <string name="keydb_http">Сервер вернул ошибку %1$d.</string>
@@ -157,7 +158,7 @@
     <string name="light">Светлая</string>
     <string name="dark">Тёмная</string>
     <string name="language">Язык</string>
-    <string name="language_detail">В настройках приложения в Android (Deutsch, English или Русский)</string>
+    <string name="language_detail">В настройках приложения в Android</string>
     <string name="unit">Единица измерения</string>
     <string name="range_low">Нижняя граница целевого диапазона: %1$s</string>
     <string name="range_high">Верхняя граница целевого диапазона: %1$s</string>
@@ -295,15 +296,15 @@
     <string name="guide_forget">«Настройки Android › Подключённые устройства (или Bluetooth) › значок рядом с помпой › Отменить сопряжение / Забыть». Закройте или удалите MiniMed Mobile, чтобы оно не перехватило соединение.</string>
     <string name="guide_keydb_title">3. Загрузите базу ключей</string>
     <string name="guide_permissions_title">4. Разрешите доступ</string>
-    <string name="guide_permissions">Во время настройки разрешите доступ к устройствам поблизости (Bluetooth) и уведомлениям. В разделе «Настройки › Помпа» отключите оптимизацию батареи для iPump-mini.</string>
+    <string name="guide_permissions">Во время настройки разрешите доступ к устройствам поблизости (Bluetooth) и уведомлениям. В разделе «Настройки › Помпа и сенсор» отключите оптимизацию батареи для iPump-mini.</string>
     <string name="guide_pair_title">6. Сопрягите помпу</string>
-    <string name="guide_keydb">Для защищённого соединения приложению один раз понадобится база ключей. Она не входит в состав приложения и загружается из открытой документации OpenMinimed (нужен интернет): при настройке или через «Настройки › Помпа › База ключей › Загрузить из OpenMinimed».</string>
+    <string name="guide_keydb">Для защищённого соединения приложению один раз понадобится база ключей. Она не входит в состав приложения и загружается из открытой документации OpenMinimed (нужен интернет): при настройке или через «Настройки › Помпа и сенсор › База ключей › Загрузить из OpenMinimed».</string>
     <string name="guide_pair">Откройте в приложении «Сопрячь помпу» и не сворачивайте его. На помпе откройте «Меню › Параметры сопряжения › Сопрячь новое устройство», выберите «Mobile …» (имя из приложения) и подтвердите. На телефоне подтвердите запрос Bluetooth кнопкой «Сопрячь». Вскоре появятся первые значения, а затем загрузится история.</string>
     <string name="guide_sensor_title">5. Выберите сенсор</string>
     <string name="guide_sensor">Simplera Sync работает без трансмиттера, Guardian 4 — с трансмиттером. От выбора зависит, какие значения будут показаны.</string>
     <string name="guide_background">Работа в фоновом режиме</string>
     <string name="guide_service_title">Приложение работает в фоновом режиме</string>
-    <string name="guide_service">Служба с постоянным уведомлением позволяет помпе подключаться в любое время. В уведомлении отображается текущее значение. Отключите оптимизацию батареи для iPump-mini («Настройки › Помпа»).</string>
+    <string name="guide_service">Служба с постоянным уведомлением позволяет помпе подключаться в любое время. В уведомлении отображается текущее значение. Отключите оптимизацию батареи для iPump-mini («Настройки › Помпа и сенсор»).</string>
     <string name="guide_bt_title">Не выключайте Bluetooth</string>
     <string name="guide_bt">Без Bluetooth помпа не подключится. После повторного включения Bluetooth она переподключится сама.</string>
     <string name="guide_noconn_title">Нет соединения?</string>

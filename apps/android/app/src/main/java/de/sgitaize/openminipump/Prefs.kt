@@ -3,6 +3,7 @@ package de.sgitaize.openminipump
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.Instant
@@ -14,18 +15,25 @@ import kotlin.math.roundToInt
  * the iOS app's UserDefaults where there is one.
  */
 class Prefs(context: Context) {
-    val sp: SharedPreferences = context.getSharedPreferences("openminipump", Context.MODE_PRIVATE)
+    private val stored: SharedPreferences = context.getSharedPreferences("openminipump", Context.MODE_PRIVATE)
+    private val observed = mutableIntStateOf(0)
 
-    /** Bumped on every settings change, so Compose screens re-read values. */
+    /** Every read goes through here, so each composable that shows a setting is redrawn when one changes. */
+    val sp: SharedPreferences get() { observed.intValue; return stored }
+
+    /** Bumped on every settings change, for code outside of Compose. */
     private val _version = MutableStateFlow(0)
     val version: StateFlow<Int> = _version
 
-    fun changed() { _version.value++ }
+    fun changed() {
+        _version.value++
+        observed.intValue = _version.value
+    }
 
     private fun bool(key: String, default: Boolean) = sp.getBoolean(key, default)
     private fun setBool(key: String, v: Boolean) { sp.edit().putBoolean(key, v).apply(); changed() }
     private fun int(key: String, default: Int) = sp.getInt(key, default)
-    private fun setInt(key: String, v: Int) { sp.edit().putInt(key, v).apply(); changed() }
+    fun setInt(key: String, v: Int) { sp.edit().putInt(key, v).apply(); changed() }
     private fun str(key: String, default: String = "") = sp.getString(key, default) ?: default
     private fun setStr(key: String, v: String) { sp.edit().putString(key, v).apply(); changed() }
 
@@ -53,6 +61,8 @@ class Prefs(context: Context) {
     var historyVersion: Int get() = int("historyVersion", 0); set(v) = setInt("historyVersion", v)
 
     // Display
+    /** Look of the app, see `AppDesign`. */
+    var design: String get() = str("appDesign", "standard"); set(v) = setStr("appDesign", v)
     var theme: String get() = str("appTheme", "system"); set(v) = setStr("appTheme", v)
     var unitMmol: Boolean get() = str("glucoseUnit", "mgdl") == "mmol"; set(v) = setStr("glucoseUnit", if (v) "mmol" else "mgdl")
     var low: Int get() = int("rangeLow", 70); set(v) = setInt("rangeLow", v)
@@ -61,6 +71,12 @@ class Prefs(context: Context) {
     /** "", "simplera" or "guardian" (Guardian 4 has a transmitter with battery). */
     var sensorType: String get() = str("sensorType"); set(v) = setStr("sensorType", v)
     val hasTransmitter: Boolean get() = sensorType != "simplera"
+
+    // Pages
+    var statisticsDays: Int get() = int("statisticsDays", 14); set(v) = setInt("statisticsDays", v)
+    var reportDays: Int get() = int("reportDays", 14); set(v) = setInt("reportDays", v)
+    var reportName: String get() = str("reportName"); set(v) = setStr("reportName", v)
+    var pumpMessagesAlertsOnly: Boolean get() = bool("pumpMessagesAlertsOnly", false); set(v) = setBool("pumpMessagesAlertsOnly", v)
 
     // Nightscout
     var nsEnabled: Boolean get() = bool("nsEnabled", false); set(v) = setBool("nsEnabled", v)
@@ -89,7 +105,13 @@ object Units {
     const val MMOL_FACTOR = 18.0182
 
     fun format(mgdl: Int, mmol: Boolean): String =
-        if (mmol) String.format(java.util.Locale.getDefault(), "%.1f", mgdl / MMOL_FACTOR) else mgdl.toString()
+        when (mgdl) {
+            OutOfRange.BELOW -> "< " + number(50, mmol)
+            OutOfRange.ABOVE -> "> " + number(400, mmol)
+            else -> number(mgdl, mmol)
+        }
+
+    private fun number(mgdl: Int, mmol: Boolean): String = if (mmol) L10n.number(mgdl / MMOL_FACTOR, 1) else mgdl.toString()
 
     fun label(mmol: Boolean) = if (mmol) "mmol/L" else "mg/dL"
 
@@ -97,7 +119,7 @@ object Units {
         if (d == null) return ""
         if (!mmol) return if (d > 0) "+$d" else if (d == 0) "±0" else "$d"
         val v = d / MMOL_FACTOR
-        return if (abs(v) < 0.05) "±0.0" else String.format(java.util.Locale.getDefault(), "%+.1f", v)
+        return if (abs(v) < 0.05) "±" + L10n.number(0.0, 1) else String.format(L10n.locale, "%+.1f", v)
     }
 
     /** Medtronic arrows: 1 from 1 mg/dL/min, 2 from 2, 3 from 3. */
@@ -108,7 +130,7 @@ object Units {
     }
 
     fun insulin(units: Double, digits: Int): String =
-        String.format(java.util.Locale.getDefault(), "%.${digits}f", units) + " " + OpenMinipumpApp.string(R.string.unit_ie)
+        L10n.number(units, digits) + " " + OpenMinipumpApp.string(R.string.unit_ie)
 
     fun mgdlOf(value: Double): Int = value.roundToInt()
 }

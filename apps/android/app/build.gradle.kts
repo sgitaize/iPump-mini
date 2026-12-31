@@ -49,8 +49,8 @@ android {
         applicationId = "de.sgitaize.ipumpmini"   // Play-Store-App; namespace/Kotlin-Pakete bleiben openminipump
         minSdk = 29
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.0.0-beta.6"
+        versionCode = 8
+        versionName = "1.0.0-beta.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
