@@ -40,7 +40,7 @@ The app never sends commands that change therapy, settings or the state of the p
 | | |
 |---|---|
 | **iPhone** | [App Store](https://apps.apple.com/de/app/ipump-mini/id6823150975) |
-| **Android (beta)** | [APK from GitHub](https://github.com/sgitaize/iPump-mini/releases/latest/download/ipump-mini.apk) – not yet tested with a real pump; the app tells you about new versions; Play Store version coming. Details: [docs/de/android.md](docs/de/android.md) |
+| **Android (beta)** | [APK from GitHub](https://github.com/sgitaize/iPump-mini/releases/download/android-v1.0.0-beta.6/ipump-mini.apk) – not yet tested with a real pump; the app tells you about new versions; Play Store version coming. Details: [docs/de/android.md](docs/de/android.md) |
 | **Build it yourself** | Mac, Xcode and a free Apple ID: [docs/en/building.md](docs/en/building.md) |
 
 Then follow [Get started](docs/en/getting-started.md): accept the terms, load the key database, allow notifications, pair the pump.

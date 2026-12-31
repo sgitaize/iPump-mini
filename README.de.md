@@ -40,7 +40,7 @@ Die App sendet keine Befehle, die Therapie, Einstellungen oder Zustand der Pumpe
 | | |
 |---|---|
 | **iPhone** | [App Store](https://apps.apple.com/de/app/ipump-mini/id6823150975) |
-| **Android (Beta)** | [APK über GitHub](https://github.com/sgitaize/iPump-mini/releases/latest/download/ipump-mini.apk) – noch nicht mit einer echten Pumpe getestet; die App meldet neue Versionen selbst; Play-Store-Version folgt. Details: [docs/de/android.md](docs/de/android.md) |
+| **Android (Beta)** | [APK über GitHub](https://github.com/sgitaize/iPump-mini/releases/download/android-v1.0.0-beta.6/ipump-mini.apk) – noch nicht mit einer echten Pumpe getestet; die App meldet neue Versionen selbst; Play-Store-Version folgt. Details: [docs/de/android.md](docs/de/android.md) |
 | **Selbst bauen** | Mac, Xcode und kostenlose Apple-ID: [docs/de/selbst-bauen.md](docs/de/selbst-bauen.md) |
 
 Danach den [ersten Schritten](docs/de/erste-schritte.md) folgen: Nutzungsbedingungen, Schlüsseldatenbank laden, Mitteilungen erlauben, Pumpe koppeln.
